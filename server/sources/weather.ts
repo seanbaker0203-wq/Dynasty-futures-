@@ -183,7 +183,7 @@ async function weekGames(season: number, week: number): Promise<Game[]> {
 
 // ---------- forecast (NWS) ----------
 const NWS = 'https://api.weather.gov';
-const NWS_HEADERS = { Accept: 'application/geo+json', 'User-Agent': 'DynastyFutures (https://dynasty-futures.onrender.com)' };
+const NWS_HEADERS = { Accept: 'application/geo+json', 'User-Agent': 'ChaseRings (https://chaserings.com)' };
 const gridUrl = new Map<string, string>();
 const gridCache = new Map<string, { at: number; data: any }>();
 

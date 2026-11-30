@@ -2,11 +2,11 @@ import React from 'react';
 
 /** Fill these in before charging money; have a lawyer review both documents. */
 export const LEGAL = {
-  product: 'Dynasty Futures',
+  product: 'Chase Rings',
   operator: 'Sean Baker',
   contact: 'the contact link in the app',
   governingState: 'the State of Texas',
-  updated: 'November 18, 2026',
+  updated: 'November 30, 2026',
 };
 
 const H: React.FC<{ children: React.ReactNode }> = ({ children }) => <h2 className="display text-[22px] text-ink mt-6 mb-1">{children}</h2>;

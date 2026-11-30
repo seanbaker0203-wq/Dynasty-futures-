@@ -96,7 +96,7 @@ const yget = async (path: string, token: string) => {
     // Since July 2026 Yahoo gates the Fantasy API behind an approval program; unapproved apps sign in fine but get this 403.
     if (r.status === 403 && /not authorized to perform this action/i.test(why))
       throw new LeagueSyncError(
-        `Yahoo league sync is waiting on Yahoo's approval of Dynasty Futures for fantasy data. Until then, connect with your league ID on another platform, or check back soon.`,
+        `Yahoo league sync is waiting on Yahoo's approval of Chase Rings for fantasy data. Until then, connect with your league ID on another platform, or check back soon.`,
         403
       );
     if (r.status === 403)

@@ -1,4 +1,6 @@
-# Dynasty Futures
+# Chase Rings
+
+_Formerly Dynasty Futures. Live at https://chaserings.com._
 
 Dynasty fantasy football roster intelligence. Connect a Sleeper or MyFantasyLeague league and see every team's
 Roster DNA (Gross Liquidity, Asset Half-Life, Structural Integrity), power rankings, picks, and trade impact,

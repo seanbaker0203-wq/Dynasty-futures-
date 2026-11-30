@@ -1,5 +1,5 @@
 /**
- * Dynasty Futures — Express server.
+ * Chase Rings (formerly Dynasty Futures) — Express server.
  * API routes live here; league adapters, values and evaluation live in ./server.
  * In development Vite is mounted as middleware; in production the built app is served from /dist.
  */
@@ -46,6 +46,16 @@ const PORT = Number(process.env.PORT) || 3000;
 const isProduction = process.env.NODE_ENV === 'production';
 
 app.set('trust proxy', 1); // Render sits behind one proxy: use the real client IP for limits
+// Once the custom domain works, set CANONICAL_HOST=chaserings.com on Render: every other host (the old
+// onrender.com address, www.) gets a permanent redirect there. Health checks are left alone.
+const CANONICAL_HOST = (process.env.CANONICAL_HOST || '').trim().toLowerCase();
+if (CANONICAL_HOST) {
+  app.use((req, res, next) => {
+    const host = String(req.headers.host || '').toLowerCase().split(':')[0];
+    if (!host || host === CANONICAL_HOST || host === 'localhost' || req.path === '/api/health') return next();
+    res.redirect(301, `https://${CANONICAL_HOST}${req.originalUrl}`);
+  });
+}
 app.use(express.json({ limit: '1mb' }));
 app.use('/api', identify);
 // Backstop for every API call, then tighter limits per route below.
@@ -671,7 +681,7 @@ async function start() {
     app.use(express.static(dist, { maxAge: '1h', index: false }));
     app.get('*', (_req, res) => res.sendFile(path.join(dist, 'index.html')));
   }
-  app.listen(PORT, '0.0.0.0', () => console.log(`Dynasty Futures running on http://localhost:${PORT}`));
+  app.listen(PORT, '0.0.0.0', () => console.log(`Chase Rings running on http://localhost:${PORT}`));
 }
 
 start();

@@ -18,7 +18,7 @@ const LegalLinks: React.FC = () => {
   const { setActiveView } = useRoster();
   return (
     <p className="pt-6 text-[12px] text-muted flex gap-3">
-      <span>© 2026 Dynasty Futures</span>
+      <span>© 2026 Chase Rings</span>
       <button type="button" className="underline underline-offset-2" onClick={() => setActiveView('terms')}>
         Terms
       </button>
@@ -148,7 +148,7 @@ const AppContent: React.FC = () => {
       <header className="bg-paper/90 backdrop-blur border-b border-line sticky top-0 z-40">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <button type="button" onClick={() => go(evaluation ? 'team' : 'connect')} className="display text-[22px] text-ink uppercase">
-            Dynasty Futures
+            Chase Rings
           </button>
           <div className="flex items-center gap-4 self-stretch">
             <nav aria-label="Main" className="hidden md:flex items-center gap-2 self-stretch">
