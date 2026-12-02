@@ -84,7 +84,10 @@ const FeedbackDialog: React.FC<{ view: string; platform?: string; onClose: () =>
               <span className="text-[13px] font-semibold text-muted">Email, if you’d like a reply (optional)</span>
               <input type="email" className="field mt-1" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
             </label>
-            <p className="text-[12px] text-muted">We’ll also note which screen you were on. Nothing about your league is sent.</p>
+            <p className="text-[12px] text-muted">
+              We’ll also note which screen you were on. Nothing about your league is sent. You can also email{' '}
+              <a className="underline" href="mailto:support@chaserings.com">support@chaserings.com</a>.
+            </p>
             {error && (
               <p role="alert" className="text-[13px] text-down">
                 {error}

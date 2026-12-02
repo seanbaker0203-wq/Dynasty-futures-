@@ -25,6 +25,9 @@ const LegalLinks: React.FC = () => {
       <button type="button" className="underline underline-offset-2" onClick={() => setActiveView('privacy')}>
         Privacy
       </button>
+      <a className="underline underline-offset-2" href="mailto:support@chaserings.com">
+        Contact
+      </a>
     </p>
   );
 };

@@ -4,7 +4,7 @@ import React from 'react';
 export const LEGAL = {
   product: 'Chase Rings',
   operator: 'Sean Baker',
-  contact: 'the contact link in the app',
+  contact: 'support@chaserings.com',
   governingState: 'the State of Texas',
   updated: 'November 30, 2026',
 };
@@ -111,7 +111,9 @@ export const TermsScreen: React.FC = () => (
     <P>These terms are governed by the laws of {LEGAL.governingState}, without regard to conflict-of-laws rules.</P>
 
     <H>15. Contact</H>
-    <P>Questions about these terms: use {LEGAL.contact}.</P>
+    <P>
+      Questions about these terms: email <a className="underline" href={`mailto:${LEGAL.contact}`}>{LEGAL.contact}</a>.
+    </P>
   </article>
 );
 
@@ -168,8 +170,8 @@ export const PrivacyScreen: React.FC = () => (
 
     <H>Your choices</H>
     <P>
-      You can stop using the Service, delete your saved rules and settings in the app, or ask us to delete your account and data by using{' '}
-      {LEGAL.contact}. Data saved only on your device can be cleared in your browser.
+      You can stop using the Service, delete your saved rules and settings in the app, or ask us to delete your account and data by emailing{' '}
+      <a className="underline" href={`mailto:${LEGAL.contact}`}>{LEGAL.contact}</a>. Data saved only on your device can be cleared in your browser.
     </P>
 
     <H>Children</H>
