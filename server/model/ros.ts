@@ -9,6 +9,7 @@
  * Kickers and defenses get model-only values (no market), so they rank for waivers but rarely matter in trades.
  */
 import type { BoardPlayer, LeagueSettings, ProjectionTier, ValueSignal } from '../../src/types';
+import { scorerFor } from './scoring';
 import { getMarket } from '../sources/fantasycalc';
 import { nflState, weeklyProjections, type WeeklyProjection } from '../sources/weekly';
 import { playerDirectory } from '../players';
@@ -27,16 +28,25 @@ export const playoffWeeks = (s: LeagueSettings) => {
   return { start, end: Math.min(18, start + weeks - 1) };
 };
 
+/** Short fingerprint of the league's own scoring, so leagues with different rules don't share cached values. */
+function rulesHash(s: LeagueSettings): string {
+  if (!s.scoring_rules) return '';
+  const str = JSON.stringify(s.scoring_rules.byPos) + JSON.stringify(s.scoring_rules.paTable ?? []);
+  let h = 0;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+
 export function rosKey(s: LeagueSettings) {
   const ppr = s.scoring_type === 'PPR' ? 1 : s.scoring_type === 'Half PPR' ? 0.5 : 0;
   const sl = s.slots;
   const { start, end } = playoffWeeks(s);
-  return ['ros', s.superflex ? 'sf' : '1qb', s.league_size, ppr, s.te_premium ? 'tep' : '', sl.QB, sl.RB, sl.WR, sl.TE, sl.FLEX, sl.SUPER_FLEX ?? 0, sl.K ?? 0, sl.DEF ?? 0, start, end].join('-');
+  return ['ros', s.superflex ? 'sf' : '1qb', s.league_size, ppr, s.te_premium ? 'tep' : '', sl.QB, sl.RB, sl.WR, sl.TE, sl.FLEX, sl.SUPER_FLEX ?? 0, sl.K ?? 0, sl.DEF ?? 0, start, end, rulesHash(s)].join('-');
 }
 
 const scorer = (s: LeagueSettings) => {
-  const rec = s.scoring_type === 'PPR' ? 1 : s.scoring_type === 'Half PPR' ? 0.5 : 0;
-  return (pr: WeeklyProjection, pos: string) => pr.pts_std + rec * pr.rec + (s.te_premium && pos === 'TE' ? 0.5 * pr.rec : 0);
+  const score = scorerFor(s);
+  return (pr: WeeklyProjection, pos: string) => score(pos, pr);
 };
 
 /** Starters per position across the league (flex spots shared out by typical usage). */

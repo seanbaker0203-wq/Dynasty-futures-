@@ -92,6 +92,7 @@ export const WeekScreen: React.FC = () => {
       week,
       scoring_type: evaluation.settings?.scoring_type,
       te_premium: evaluation.settings?.te_premium,
+      scoring_rules: evaluation.settings?.scoring_rules ?? null,
       players: evaluation.players.map((p) => ({ id: p.id, position: p.position, team: p.nfl_team })),
     })
       .then((d) => {

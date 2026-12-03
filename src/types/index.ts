@@ -152,6 +152,8 @@ export interface LeagueSettings {
   superflex?: boolean;
   /** League gives a bonus per TE reception */
   te_premium?: boolean;
+  /** The league's own scoring, in Sleeper stat keys (server/model/scoring.ts) */
+  scoring_rules?: import('../../server/model/scoring').ScoringRules | null;
   /** Salary-cap leagues (MFL) */
   salary_cap?: { cap: number; taxi_pct: number; ir_pct: number };
   /** League type: dynasty (default), keeper or redraft. Decides which tools and values the app shows. */

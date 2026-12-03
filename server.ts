@@ -27,6 +27,7 @@ import { buildPortfolio } from './server/model/portfolio';
 import { buildRecordBook } from './server/model/history';
 import { usageFor } from './server/sources/usage';
 import { buildLineupReport } from './server/model/lineupReport';
+import { scorerFor, cleanScoringRules } from './server/model/scoring';
 import { trackEvents, saveFeedback } from './server/telemetry';
 import { classOutlook } from './server/model/classStrength';
 import { buildRebuildPlan, checkRebuildOffer } from './server/model/rebuild';
@@ -515,12 +516,13 @@ app.post(
   '/api/projections/week',
   rateLimit('projections', { anon: 60, user: 240 }),
   asyncRoute(async (req, res) => {
-    const { platform, players, week: reqWeek, scoring_type, te_premium } = req.body || {};
+    const { platform, players, week: reqWeek, scoring_type, te_premium, scoring_rules } = req.body || {};
     if (!Array.isArray(players)) throw new LeagueSyncError('Players are required.');
     const state = await nflState();
     const week = Math.min(18, Math.max(1, Number(reqWeek) || state.week));
     const proj = await weeklyProjections(state.season, week);
-    const recPts = /^ppr$/i.test(scoring_type || '') ? 1 : /half/i.test(scoring_type || '') ? 0.5 : 0;
+    // The league's own scoring when the client sends it (from the synced league), else standard + points per catch.
+    const score = scorerFor({ scoring_type, te_premium, scoring_rules: cleanScoringRules(scoring_rules) } as LeagueSettings);
     const out: Record<string, unknown> = {};
     const list = players.slice(0, 80);
     // Game-day weather for every NFL team on this roster (outdoor games only get adjusted).
@@ -538,8 +540,7 @@ app.post(
         out[p.id] = { points: null, opponent: null, injury_status: null, matched: !!sid };
         continue;
       }
-      const tePts = te_premium && p.position === 'TE' ? 0.5 * pr.rec : 0;
-      const raw = pr.pts_std + recPts * pr.rec + tePts;
+      const raw = score(String(p.position), pr);
       const team = pr.team || (p.position === 'DEF' ? sid : p.team);
       const wx = team ? (weather as Record<string, any>)[team] : undefined;
       const factor = wx?.factors?.[p.position] ?? 1;

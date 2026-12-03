@@ -12,6 +12,7 @@ import { valueStore } from '../values';
 import { playerDirectory } from '../players';
 import { mflName } from '../leagues/mfl';
 import { LeagueSyncError } from '../leagues/types';
+import { scorerFor } from './scoring';
 import type { LeagueSettings, RosterEvaluationResult } from '../../src/types';
 
 const asArray = <T>(v: T | T[] | undefined | null): T[] => (v == null ? [] : Array.isArray(v) ? v : [v]);
@@ -186,7 +187,8 @@ export async function buildLineupReport(ev: RosterEvaluationResult, platform: st
     if (s.positions.length) slots = sleeperSlots(s.positions);
   } else throw new LeagueSyncError('The lineup report card is available for MFL and Sleeper leagues for now.');
   for (const w of [...weeks.keys()]) if (w > lastWeek) weeks.delete(w);
-  const score = projPoints(settings.scoring_type, settings.te_premium);
+  const scoreLine = scorerFor(settings);
+  const score = (pos: string, pr: Parameters<typeof scoreLine>[1]) => scoreLine(pos, pr);
   const names = new Map<string, string>([
     ...(ev.league_franchises || []).map((f) => [f.franchise_id, f.franchise_name] as [string, string]),
     ...(ev.league_teams || []).map((t) => [t.franchise_id, t.franchise_name] as [string, string]),

@@ -10,6 +10,7 @@
  * We resolve that host first so the session cookie isn't dropped on a cross-host redirect.
  */
 import { fetchJson, fetchResponse, fetchText, HttpError } from '../http';
+import { mflScoring } from '../model/scoring';
 import { playerDirectory } from '../players';
 import { valueStore } from '../values';
 import { getSeasonContext } from '../../src/lib/season';
@@ -90,6 +91,7 @@ export function parseMflSettings(league: any, rules: any): LeagueSettings {
       DEF: min('Def') + min('DEF'),
     },
     scoring_type: wrRec >= 1 ? 'PPR' : wrRec > 0 ? 'Half PPR' : 'Standard',
+    scoring_rules: mflScoring(rules),
     superflex: qbMax >= 2,
     te_premium: (recPoints.TE || 0) > wrRec,
     // MFL doesn't label league type; most MFL leagues are dynasty or keeper. Users can change it in the app.

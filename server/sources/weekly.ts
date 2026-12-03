@@ -10,6 +10,8 @@ export interface WeeklyProjection {
   pts_half: number;
   pts_ppr: number;
   rec: number;
+  /** Full projected stat line (Sleeper keys), scored with each league's own rules */
+  stats: Record<string, number>;
   opponent: string | null;
   team: string | null;
   injury_status: string | null;
@@ -40,6 +42,7 @@ export async function weeklyProjections(season: number, week: number): Promise<M
       pts_half: Number(s.pts_half_ppr) || 0,
       pts_ppr: Number(s.pts_ppr) || 0,
       rec: Number(s.rec) || 0,
+      stats: Object.fromEntries(Object.entries(s).filter(([k, v]) => typeof v === 'number' && !/^(adp|pos_adp|pts_)/.test(k))) as Record<string, number>,
       opponent: r.opponent ?? null,
       team: r.team ?? null,
       injury_status: r.player?.injury_status ?? null,

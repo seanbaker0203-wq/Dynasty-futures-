@@ -3,6 +3,7 @@
  * Docs: https://docs.sleeper.com
  */
 import { fetchJson, HttpError } from '../http';
+import { sleeperScoring } from '../model/scoring';
 import { playerDirectory } from '../players';
 import { valueStore } from '../values';
 import { getSeasonContext } from '../../src/lib/season';
@@ -36,6 +37,7 @@ export function parseSleeperSettings(league: any): LeagueSettings {
       DEF: count('DEF'),
     },
     scoring_type: scoring.rec >= 1 ? 'PPR' : scoring.rec > 0 ? 'Half PPR' : 'Standard',
+    scoring_rules: sleeperScoring(scoring),
     superflex: qb >= 2 || superFlex > 0,
     te_premium: (scoring.bonus_rec_te || 0) > 0,
     // Sleeper league type: 0 redraft, 1 keeper, 2 dynasty.
