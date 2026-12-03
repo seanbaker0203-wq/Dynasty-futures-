@@ -87,6 +87,8 @@ export interface BoardPlayer extends FuturesInfo {
   team: string | null;
   age: number | null;
   expert_history: { date: string; value: number }[];
+  /** First NFL season (no games yet as a pro) */
+  rookie?: boolean;
 }
 
 export interface SeasonOutlook {
@@ -342,6 +344,7 @@ export interface FlexForFirstOpportunity {
 
 export type DashboardViewMode =
   | 'playoffs'
+  | 'draft'
   | 'lineupreport'
   | 'records'
   | 'rebuild'

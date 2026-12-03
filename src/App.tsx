@@ -47,6 +47,7 @@ import { MyTradesScreen } from './screens/MyTradesScreen';
 import { PlayoffScreen } from './screens/PlayoffScreen';
 import { LineupReportScreen } from './screens/LineupReportScreen';
 import { RecordsScreen } from './screens/RecordsScreen';
+import { DraftScreen } from './screens/DraftScreen';
 import { FeedbackButton } from './components/Feedback';
 import { track } from './lib/track';
 import { RebuildScreen } from './screens/RebuildScreen';
@@ -57,7 +58,7 @@ type Destination = 'team' | 'league' | 'values' | 'trade' | 'connect';
 
 const DESTINATIONS: { id: Destination; label: string; icon: React.FC<{ className?: string }>; views: DashboardViewMode[] }[] = [
   { id: 'team', label: 'My team', icon: Shield, views: ['single', 'week', 'season', 'waivers', 'playoffs', 'lineupreport', 'rebuild', 'plan', 'optimization', 'portfolio', 'rules'] },
-  { id: 'league', label: 'League', icon: Trophy, views: ['league', 'compare', 'trades', 'picks', 'freeagents', 'records'] },
+  { id: 'league', label: 'League', icon: Trophy, views: ['league', 'compare', 'trades', 'picks', 'freeagents', 'records', 'draft'] },
   { id: 'values', label: 'Values', icon: LineChart, views: ['values', 'movers', 'market', 'watchlist'] },
   { id: 'trade', label: 'Trade', icon: ArrowLeftRight, views: ['trade', 'ideas', 'gaps', 'mytrades'] },
   { id: 'connect', label: 'Connect', icon: Link2, views: ['ingest', 'terms', 'privacy'] },
@@ -230,6 +231,7 @@ const AppContent: React.FC = () => {
                       { view: 'freeagents', label: 'Free agents' },
                     ] as const)),
                 ...(['mfl', 'sleeper'].includes(leagueRequest()?.platform ?? '') ? ([{ view: 'records', label: 'History' }] as const) : []),
+                { view: 'draft', label: 'Draft' },
               ]}
             />
             {activeView === 'trades' && <TradesScreen />}
@@ -238,6 +240,7 @@ const AppContent: React.FC = () => {
             {activeView === 'compare' && <CompareScreen />}
             {activeView === 'freeagents' && <FreeAgentsScreen />}
             {activeView === 'records' && <RecordsScreen />}
+            {activeView === 'draft' && <DraftScreen />}
           </>
         )}
 

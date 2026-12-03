@@ -191,6 +191,7 @@ async function buildRos(settings: LeagueSettings, key: string): Promise<Board> {
       position_rank: 0,
       ktc_url: null,
       expert_history: [],
+      rookie: (playerDirectory.get(r.id) as any)?.years_exp === 0,
       nfl_contract: null,
       ext_ids: valueStore.externalIds(r.id),
       ros: {

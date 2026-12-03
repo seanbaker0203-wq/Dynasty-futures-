@@ -28,6 +28,7 @@ import { buildRecordBook } from './server/model/history';
 import { usageFor } from './server/sources/usage';
 import { buildLineupReport } from './server/model/lineupReport';
 import { buildFaabGuide } from './server/model/faab';
+import { liveDraft } from './server/model/draft';
 import { scorerFor, cleanScoringRules } from './server/model/scoring';
 import { trackEvents, saveFeedback } from './server/telemetry';
 import { classOutlook } from './server/model/classStrength';
@@ -417,6 +418,18 @@ app.post(
   asyncRoute(async (req, res) => {
     const ids = (Array.isArray(req.body?.ids) ? req.body.ids : []).map(String).filter((x: string) => /^[0-9A-Za-z:_-]{1,24}$/.test(x)).slice(0, 60);
     res.json(await usageFor(ids, getSeasonContext().seasonYear));
+  })
+);
+app.post(
+  '/api/draft/live',
+  rateLimit('draft', { anon: 600, user: 1500 }), // polled every few seconds during a draft
+  asyncRoute(async (req, res) => {
+    const platform = String(req.body?.platform || '');
+    const leagueId = String(req.body?.league_id || '').trim();
+    if (!/^[A-Za-z0-9_-]{1,40}$/.test(leagueId)) throw new LeagueSyncError('Missing league.');
+    const team = req.body?.franchise_id ? String(req.body.franchise_id) : null;
+    const draftId = req.body?.draft_id ? String(req.body.draft_id) : undefined;
+    res.json(await liveDraft(platform, leagueId, team, getSeasonContext().seasonYear, draftId));
   })
 );
 app.post(

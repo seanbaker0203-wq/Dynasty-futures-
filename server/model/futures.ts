@@ -333,6 +333,7 @@ async function buildBoard(settings: LeagueSettings, key: string): Promise<Board>
       ktc_url: ktcUrl(r.name, r.expertPlayer?.ktc_id ?? null),
       nfl_contract: proj?.contract ?? null,
       ext_ids: valueStore.externalIds(r.sleeper_id),
+      rookie: r.sleeper_id ? (playerDirectory.get(r.sleeper_id) as any)?.years_exp === 0 : false,
       expert_history: USE_EXPERTS ? (hist || []).slice(-12).map((h) => ({ date: h.date, value: sf ? h.value_sf : h.value_1qb })) : [],
     };
   });
