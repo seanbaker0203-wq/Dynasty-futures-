@@ -27,6 +27,7 @@ import { buildPortfolio } from './server/model/portfolio';
 import { buildRecordBook } from './server/model/history';
 import { usageFor } from './server/sources/usage';
 import { buildLineupReport } from './server/model/lineupReport';
+import { buildFaabGuide } from './server/model/faab';
 import { scorerFor, cleanScoringRules } from './server/model/scoring';
 import { trackEvents, saveFeedback } from './server/telemetry';
 import { classOutlook } from './server/model/classStrength';
@@ -416,6 +417,14 @@ app.post(
   asyncRoute(async (req, res) => {
     const ids = (Array.isArray(req.body?.ids) ? req.body.ids : []).map(String).filter((x: string) => /^[0-9A-Za-z:_-]{1,24}$/.test(x)).slice(0, 60);
     res.json(await usageFor(ids, getSeasonContext().seasonYear));
+  })
+);
+app.post(
+  '/api/waivers/faab',
+  rateLimit('projections', { anon: 30, user: 120 }),
+  asyncRoute(async (req, res) => {
+    const ev = await evaluationFor(req);
+    res.json(await buildFaabGuide(ev, String(req.body?.platform || ''), String(req.body?.league_id || '')));
   })
 );
 app.post(
