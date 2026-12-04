@@ -8,7 +8,7 @@ import { track } from '../lib/track';
 import type { BoardPlayer } from '../types';
 
 interface LiveDraft {
-  platform: 'sleeper' | 'mfl';
+  platform: 'sleeper' | 'mfl' | 'espn';
   draft_id: string;
   status: 'pre_draft' | 'drafting' | 'paused' | 'complete';
   type: 'snake' | 'linear' | 'auction' | 'third_round_reversal';
@@ -70,7 +70,7 @@ export const DraftScreen: React.FC = () => {
   const lrKey = lr ? `${lr.platform}:${lr.league_id}:${lr.franchise_id}` : '';
   const settings = evaluation?.settings;
   const { data: board, loading, error: boardError } = useBoard(settings);
-  const canLive = lr?.platform === 'sleeper' || lr?.platform === 'mfl';
+  const canLive = lr?.platform === 'sleeper' || lr?.platform === 'mfl' || lr?.platform === 'espn';
   const [mode, setMode] = useState<'live' | 'manual'>(canLive ? 'live' : 'manual');
   const [live, setLive] = useState<LiveDraft | null>(null);
   const [liveError, setLiveError] = useState<string | null>(null);
@@ -102,7 +102,7 @@ export const DraftScreen: React.FC = () => {
     let stop = false;
     let timer: number | undefined;
     const tick = () =>
-      apiPost<LiveDraft>('/api/draft/live', { platform: lr.platform, league_id: lr.league_id, franchise_id: lr.franchise_id })
+      apiPost<LiveDraft>('/api/draft/live', { ...lr })
         .then((d) => {
           if (stop) return;
           setLive(d);
@@ -259,7 +259,7 @@ export const DraftScreen: React.FC = () => {
       <div className="flex flex-wrap gap-2 items-center">
         {canLive && (
           <button type="button" aria-pressed={mode === 'live'} onClick={() => setMode('live')} className={`rounded-full border px-3 py-1 font-semibold text-[13px] ${mode === 'live' ? 'border-ink bg-ink text-paper' : 'border-line text-muted'}`}>
-            Live from {lr?.platform === 'mfl' ? 'MFL' : 'Sleeper'}
+            Live from {lr?.platform === 'mfl' ? 'MFL' : lr?.platform === 'espn' ? 'ESPN' : 'Sleeper'}
           </button>
         )}
         <button type="button" aria-pressed={mode === 'manual'} onClick={() => setMode('manual')} className={`rounded-full border px-3 py-1 font-semibold text-[13px] ${mode === 'manual' ? 'border-ink bg-ink text-paper' : 'border-line text-muted'}`}>

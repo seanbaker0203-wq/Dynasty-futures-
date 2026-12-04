@@ -429,7 +429,7 @@ app.post(
     if (!/^[A-Za-z0-9_-]{1,40}$/.test(leagueId)) throw new LeagueSyncError('Missing league.');
     const team = req.body?.franchise_id ? String(req.body.franchise_id) : null;
     const draftId = req.body?.draft_id ? String(req.body.draft_id) : undefined;
-    res.json(await liveDraft(platform, leagueId, team, getSeasonContext().seasonYear, draftId));
+    res.json(await liveDraft(platform, leagueId, team, getSeasonContext().seasonYear, draftId, { espn_s2: req.body?.espn_s2, swid: req.body?.swid }));
   })
 );
 app.post(

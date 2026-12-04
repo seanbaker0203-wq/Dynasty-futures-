@@ -5,9 +5,12 @@
  */
 import { fetchJson } from '../http';
 import { LeagueSyncError } from '../leagues/types';
+import { PRO_TEAM } from '../leagues/espn';
+import { valueStore } from '../values';
+import { playerDirectory } from '../players';
 
 export interface LiveDraft {
-  platform: 'sleeper' | 'mfl';
+  platform: 'sleeper' | 'mfl' | 'espn';
   draft_id: string;
   status: 'pre_draft' | 'drafting' | 'paused' | 'complete';
   type: 'snake' | 'linear' | 'auction' | 'third_round_reversal';
@@ -143,8 +146,82 @@ async function mflDraft(leagueId: string, myFranchise: string | null, season: nu
   };
 }
 
-export async function liveDraft(platform: string, leagueId: string, myTeam: string | null, season: number, draftId?: string): Promise<LiveDraft> {
+async function espnDraft(leagueId: string, myTeam: string | null, season: number, cookies?: { espn_s2?: string; swid?: string }): Promise<LiveDraft> {
+  if (!/^\d+$/.test(leagueId)) throw new LeagueSyncError('ESPN league IDs are numbers.');
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (cookies?.espn_s2 && cookies?.swid) headers.Cookie = `espn_s2=${cookies.espn_s2.trim()}; SWID=${cookies.swid.trim().replace(/^\{?/, '{').replace(/\}?$/, '}')}`;
+  const d = await fetchJson<any>(
+    `https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/${season}/segments/0/leagues/${leagueId}?view=mDraftDetail&view=mSettings&view=mTeam`,
+    { headers, timeoutMs: 20000 }
+  );
+  const ds = d?.settings?.draftSettings || {};
+  const order: number[] = (ds.pickOrder || []).map(Number);
+  const teamsList = (d?.teams || []) as any[];
+  const teams = order.length || teamsList.length || Number(d?.settings?.size) || 10;
+  const slotCounts: Record<string, number> = d?.settings?.rosterSettings?.lineupSlotCounts || {};
+  const rounds = Object.entries(slotCounts).reduce((t, [id, c]) => (Number(id) === 21 ? t : t + (Number(c) || 0)), 0) || 16; // every roster spot but IR
+  const name = (id: number) => {
+    const t = teamsList.find((x) => Number(x.id) === id);
+    return t ? String(t.name || `${t.location ?? ''} ${t.nickname ?? ''}`).trim() : null;
+  };
+  const dd = d?.draftDetail || {};
+  const made = ((dd.picks || []) as any[]).filter((p) => p.playerId && Number(p.playerId) !== -1);
+  const toSleeper = (pid: number) => {
+    if (pid < 0) return PRO_TEAM[Math.abs(pid) - 16000] ?? null; // team defenses are -16000 - team id
+    return valueStore.sleeperIdFor('espn', String(pid));
+  };
+  const type = ds.type === 'AUCTION' ? 'auction' : ds.type === 'LINEAR' ? 'linear' : 'snake';
+  const status: LiveDraft['status'] = dd.drafted ? 'complete' : dd.inProgress ? 'drafting' : 'pre_draft';
+  const slots = order.map((tid, i) => ({ slot: i + 1, team_id: String(tid), team_name: name(tid) }));
+  const owner_by_pick: (string | null)[] = [];
+  const byNumber = new Map(((dd.picks || []) as any[]).map((p) => [Number(p.overallPickNumber), String(p.teamId)]));
+  for (let n = 1; n <= teams * rounds; n++) {
+    const round = Math.ceil(n / teams);
+    const i = (n - 1) % teams;
+    const slot = type !== 'linear' && round % 2 === 0 ? teams - i : i + 1;
+    owner_by_pick.push(byNumber.get(n) ?? (order[slot - 1] != null ? String(order[slot - 1]) : null));
+  }
+  return {
+    platform: 'espn',
+    draft_id: String(leagueId),
+    status,
+    type,
+    rookies_only: false,
+    season: String(season),
+    teams,
+    rounds,
+    my_slot: myTeam ? order.indexOf(Number(myTeam)) + 1 || null : null,
+    my_team: myTeam,
+    owner_by_pick,
+    slots,
+    picks: made
+      .map((p) => {
+        const sid = toSleeper(Number(p.playerId));
+        const info = sid ? (playerDirectory.get(sid) as any) : null;
+        return {
+          pick_no: Number(p.overallPickNumber),
+          round: Number(p.roundId),
+          slot: Number(p.roundPickNumber),
+          team_id: String(p.teamId),
+          player_id: sid ?? `espn:${p.playerId}`,
+          name: info?.full_name || (Number(p.playerId) < 0 ? `${sid} Defense` : `ESPN player ${p.playerId}`),
+          position: info?.position || (Number(p.playerId) < 0 ? 'DEF' : ''),
+        };
+      })
+      .sort((a, b) => a.pick_no - b.pick_no),
+  };
+}
+
+export async function liveDraft(
+  platform: string,
+  leagueId: string,
+  myTeam: string | null,
+  season: number,
+  draftId?: string,
+  cookies?: { espn_s2?: string; swid?: string }
+): Promise<LiveDraft> {
   if (platform === 'sleeper') return sleeperDraft(leagueId, myTeam, draftId);
+  if (platform === 'espn') return espnDraft(leagueId, myTeam, season, cookies);
   if (platform === 'mfl') return mflDraft(leagueId, myTeam, season);
-  throw new LeagueSyncError('Live drafts work with Sleeper and MFL for now. Use manual mode.');
+  throw new LeagueSyncError('Live drafts work with Sleeper, ESPN and MFL for now. Use manual mode.');
 }
