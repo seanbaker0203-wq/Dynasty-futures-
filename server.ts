@@ -6,6 +6,7 @@
 import 'dotenv/config';
 import express, { Request, Response, NextFunction } from 'express';
 import path from 'path';
+import fs from 'fs';
 import crypto from 'node:crypto';
 import { valueStore } from './server/values';
 import { playerDirectory } from './server/players';
@@ -158,6 +159,19 @@ app.get(
 );
 
 /** Pick values on the league's scale, for the trade builder. */
+// Rookie ADP from real Sleeper rookie drafts (scripts/analysis/build_rookie_adp.py): the latest season, by format.
+let rookieAdp: any = null;
+app.get('/api/rookies/adp', (req, res) => {
+  try {
+    rookieAdp ||= JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'data', 'rookie-adp.json'), 'utf8'));
+  } catch {
+    return res.json({ season: null, players: [] });
+  }
+  const fmt = req.query.fmt === 'sf' ? 'sf' : '1qb';
+  const season = String(req.query.season || Object.keys(rookieAdp.seasons).sort().pop() || '');
+  const d = rookieAdp.seasons?.[season]?.[fmt];
+  res.json({ season: season ? Number(season) : null, format: fmt, drafts: d?.drafts ?? 0, built: rookieAdp.built, players: d?.players ?? [] });
+});
 app.get('/api/values/classes', (_req, res) => {
   res.json(classOutlook());
 });

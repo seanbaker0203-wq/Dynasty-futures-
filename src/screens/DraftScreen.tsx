@@ -213,6 +213,15 @@ export const DraftScreen: React.FC = () => {
     for (const p of evaluation?.players || []) add(p as any);
     return set;
   }, [evaluation, lr?.platform]);
+  // Rookie drafts: the room's expected order comes from real rookie drafts (ADP), when this class has it.
+  const [adp, setAdp] = useState<Map<string, number> | null>(null);
+  useEffect(() => {
+    if (d.pool !== 'rookies') return setAdp(null);
+    fetch(`/api/rookies/adp?fmt=${settings?.superflex ? 'sf' : '1qb'}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => setAdp(j?.players?.length ? new Map(j.players.map((p: { player_id: string; adp: number }) => [p.player_id, p.adp])) : null))
+      .catch(() => setAdp(null));
+  }, [d.pool, settings?.superflex]);
   const pickedSet = useMemo(() => {
     const s = new Set(d.picked.filter(Boolean) as string[]);
     if (d.pool === 'rookies' && mode === 'manual') for (const k of rostered) s.add(k);
@@ -221,7 +230,13 @@ export const DraftScreen: React.FC = () => {
   const available = useMemo(() => {
     const list = (board?.players || []).filter((p) => !pickedSet.has(keyOf(p)) && (d.pool === 'all' || p.rookie));
     // Expected order of the room: market value (FantasyCalc), else our value.
-    const byMarket = [...list].sort((a, b) => (b.market ?? b.value) - (a.market ?? a.value));
+    const adpOf = (p: BoardPlayer) => (adp && p.sleeper_id ? adp.get(p.sleeper_id) : undefined);
+    const byMarket = [...list].sort((a, b) => {
+      const x = adpOf(a);
+      const y = adpOf(b);
+      if (x != null || y != null) return (x ?? 999) - (y ?? 999);
+      return (b.market ?? b.value) - (a.market ?? a.value);
+    });
     const mRank = new Map(byMarket.map((p, i) => [keyOf(p), i + 1]));
     const k = nextMine && !onClock ? nextMine - current : afterThat ? afterThat - current : 0;
     return list
@@ -231,7 +246,7 @@ export const DraftScreen: React.FC = () => {
         return { p, avail, score };
       })
       .sort((a, b) => b.score - a.score);
-  }, [board, pickedSet, d.pool, nextMine, afterThat, current, onClock, myCounts]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [board, pickedSet, d.pool, nextMine, afterThat, current, onClock, myCounts, adp]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Recommendation: the best score; between near-equals (within 6%), the one less likely to last until your next pick.
   const best = available[0];
