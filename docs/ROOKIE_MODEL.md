@@ -99,14 +99,43 @@ board is the case for film-based scouting**, both your reports and the AI scouti
 - "How accurate?": final exam, head-to-head with experts, all ten drafts, top-24 results, class report cards with the
   model's top 12 and its biggest disagreements with the experts.
 
+## Paid college data: what we checked (4 Dec 2026)
+
+**Free target data first.** We built college target data from play-by-play for every season 2008–2026
+(`scripts/analysis/college_targets.py`; sportsdataverse ESPN play-by-play, research use only): targets, share of team
+targets, yards per target, catch rate, red-zone and third-down shares, and age at a 20% target-share breakout.
+All 1,042 drafted RB/WR/TE since 2010 matched. Spot checks: Jefferson 132 targets (24%) in 2019, Nabers 34% in 2023.
+
+| Test | Result |
+|---|---|
+| Post-draft model + target data | No real gain: WR +0.011 in one setting, TE +0.005, RB worse. Draft slot already prices it in. |
+| College-only board + target data | Better on 2016–2022, **worse on 2023–2025** (RB .688 → .673, WR .741 → .710), TE unchanged. Not kept. |
+
+Raw signal exists (first-round WRs: yards per target .64, early target breakout .66; TEs: target and third-down share
+.62–.73), but it doesn't add to what the model and draft slot already know.
+
+**Paid sources.**
+
+| Source | Price | College stats | Commercial use |
+|---|---|---|---|
+| PFF Pro | $199.99/yr, API included | Grades, routes, yards per route run, 2014+ | **No.** Consumer plans are personal use only; commercial needs an enterprise license (sales). |
+| Sports Info Solutions DataHub Pro | NCAA $999.99/yr or $149.99/mo; NFL + NCAA $1,399.99/yr | Charting (routes, coverage filters); CSV export, top 200 per leaderboard | Not stated; API and business use through sales@sportsinfosolutions.com. |
+| CollegeFootballData tiers | $1 / $5 / $10 a month | Same stats as free, more calls, live data, GraphQL | Yes, every tier. |
+
+**Recommendation.** Don't buy route data yet. Target share, its free cousin, didn't improve the model, so yards per route
+run is unlikely to move it much; and the consumer plans can't be used in the product anyway. If we want to be sure, one
+month of SIS NCAA ($149.99) is enough to export historical receiving leaderboards and run them through this backtest
+for internal research, before any licensing conversation. The bigger lever before the draft is **expected draft
+position** (a consensus big board): ESPN's board scores .83 vs .75 for college stats. Finding a licensable big board,
+plus your own scouting grades, is the better investment.
+
 ## How to make it very good
 
 In order of expected gain:
 
-1. **Better college data.** Our biggest gap. CFBD has no targets, routes or snaps, so we can't compute yards per route
-   run, target share or first-read target rate, the stats most predictive for WRs in public research. Options:
-   PFF college data (license), Sports Info Solutions, or CFBD's paid tiers (advanced player stats/PPA). Test each in
-   this same backtest before paying for more.
+1. **Expected draft position before the draft.** A licensable consensus big board (or mock-draft consensus) as an input
+   to the prospect board; draft slot is the strongest signal we have, and ESPN's board beats college stats .83 to .75.
+   (College target data was tested 4 Dec 2026 and didn't help; route data is unlikely to; see above.)
 2. **Your scouting reports as data.** Every graded trait, tier and note is saved per player. After a few classes, the
    backtest can test which of your grades add to the model (the same way we tested features). That turns your film
    work into a measured edge.

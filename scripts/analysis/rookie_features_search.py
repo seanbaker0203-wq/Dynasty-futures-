@@ -22,7 +22,9 @@ CANDIDATES = ['draft_age', 'breakout_age', 'dominator', 'final_share', 'yprr_pro
               'late_x_dominator', 'late_x_breakout', 'late_x_best_rec_ypa',
               'early_x_draft_age', 'early_x_declare', 'early_x_breakout', 'early_x_best_rec_ypa',
               'day2_x_weight', 'day2_x_height', 'day2_x_productive',
-              'vacated_targets', 'vacated_carries', 'team_pass_rate', 'qb_epa', 'pos_ahead', 'vacated_opp']
+              'vacated_targets', 'vacated_carries', 'team_pass_rate', 'qb_epa', 'pos_ahead', 'vacated_opp',
+              'final_tgt_share', 'best_tgt_share', 'final_ypt', 'best_ypt', 'final_catch', 'final_rz_share', 'best_rz_share',
+              'final_third_share', 'career_targets', 'tgt_breakout_age']
 MIN_GAIN = 0.004
 
 
@@ -35,6 +37,7 @@ def prep(rows):
         r['late_x_breakout'] = late * (r['breakout_age'] - 20)
         r['late_x_best_rec_ypa'] = late * r['best_rec_ypa']
         r['vacated_opp'] = r['vacated_carries'] if r['pos'] == 'RB' else r['vacated_targets']
+        r.setdefault('tgt_breakout_age', r.get('tgt_breakout_age_est', 23))
         early = 1.0 if r['pick'] <= 40 else 0.0
         day2 = 1.0 if 33 <= r['pick'] <= 110 else 0.0
         r['early_x_draft_age'] = early * (r['draft_age'] - 22)
@@ -73,7 +76,7 @@ if __name__ == '__main__':
     POST_ONLY = ('late_x', 'early_x', 'day2_x', 'vacated', 'team_pass_rate', 'qb_epa', 'pos_ahead', 'log_board')
     cands = [c for c in CANDIDATES if not (a.pre and c.startswith(POST_ONLY))]  # pre-draft: nothing that needs the draft
     if a.pre:  # college players have estimated ages only
-        cands = [{'draft_age': 'draft_age_est', 'breakout_age': 'breakout_age_est'}.get(c, c) for c in cands]
+        cands = [{'draft_age': 'draft_age_est', 'breakout_age': 'breakout_age_est', 'tgt_breakout_age': 'tgt_breakout_age_est'}.get(c, c) for c in cands]
     chosen = {}
     for pos in POSITIONS:
         feats = [] if draft else ['stars']

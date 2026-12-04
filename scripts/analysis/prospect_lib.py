@@ -40,9 +40,12 @@ def load_json_gz(name):
 
 
 class College:
-    """Per-season college production and recruiting, from CFBD."""
+    """Per-season college production and recruiting, from CFBD (+ optional play-by-play target data)."""
 
-    def __init__(self):
+    def __init__(self, targets_path=None):
+        self.targets = {}
+        tp = targets_path or os.environ.get('COLLEGE_TARGETS') or os.path.join(COL, 'targets.json.gz')
+        if tp and os.path.exists(tp): self.targets = json.load(gzip.open(tp, 'rt'))
         man = json.load(open(os.path.join(COL, 'manifest.json')))
         self.first, self.last = man['first_year'], man['current_season']
         self.team = {}
@@ -122,6 +125,19 @@ class College:
             qb_ypa, qb_att = 0, 0
         last = sh[years[-1]]
         best = max(sh.values(), key=lambda v: v['dom'])
+        tg = {int(y): v for y, v in self.targets.get(pid, {}).items() if int(y) <= years[-1] and int(y) >= years[0] - 1}
+        tlast = tg.get(years[-1]) or {}
+        tq = [v for v in tg.values() if v['targets'] >= 20]
+        tbrk = [y for y in sorted(tg) if tg[y]['tgt_share'] >= 0.20 and tg[y]['targets'] >= 30]
+        tfeat = {'has_targets': 1.0 if tg else 0.0,
+                 'final_tgt_share': tlast.get('tgt_share', 0.0), 'best_tgt_share': max([v['tgt_share'] for v in tg.values()] or [0.0]),
+                 'final_ypt': tlast.get('ypt', 0.0) if tlast.get('targets', 0) >= 20 else 7.0,
+                 'best_ypt': max([v['ypt'] for v in tq] or [7.0]),
+                 'final_catch': tlast.get('catch', 0.0) if tlast.get('targets', 0) >= 20 else 0.6,
+                 'final_rz_share': tlast.get('rz_share', 0.0), 'best_rz_share': max([v['rz_share'] for v in tg.values()] or [0.0]),
+                 'final_third_share': tlast.get('third_share', 0.0), 'career_targets': float(sum(v['targets'] for v in tg.values())),
+                 'tgt_breakout_age_est': (18.5 + (tbrk[0] - start)) if tbrk else (18.5 + (years[-1] - start) + 1.5),
+                 'tgt_breakout_year': tbrk[0] if tbrk else None}
         return {'dominator': best['dom'], 'breakout_age': brk, 'final_share': last['dom'],
                 'yprr_proxy': qb_ypa if pos == 'QB' else last['rec_ypa'], 'final_att': qb_att,
                 'rush_share': last['rush_share'], 'rec_share': last['rec_share'], 'ypc': last['ypc'],
@@ -136,7 +152,7 @@ class College:
                 'best_rec_ypa': max(v['rec_ypa'] for v in sh.values()), 'rec_ypg': last['rec_ypg'],
                 'best_rec_ypg': max(v['rec_ypg'] for v in sh.values()), 'rec_yd_share': last['rec_yd_share'],
                 'best_rec_yd_share': max(v['rec_yd_share'] for v in sh.values()), 'rec_td_share': last['rec_td_share'],
-                'years_productive': sum(1 for v in sh.values() if BREAK[pos] and v['dom'] >= BREAK[pos])}
+                'years_productive': sum(1 for v in sh.values() if BREAK[pos] and v['dom'] >= BREAK[pos]), **tfeat}
 
 
 class Combine:
@@ -280,6 +296,9 @@ def drafted_rows(college, combine, outcomes, nflv_dir, first_draft=2005):
             if b:
                 r['draft_age'] = age_on(b, y)  # age on Sept 1 of his rookie season
                 r['breakout_age'] = age_on(b, f['breakout_year']) if f['breakout_year'] else age_on(b, f['last_season']) + 1.5
+                r['tgt_breakout_age'] = age_on(b, f['tgt_breakout_year']) if f['tgt_breakout_year'] else age_on(b, f['last_season']) + 1.5
+            else:
+                r['tgt_breakout_age'] = f['tgt_breakout_age_est']
             r.update(outcomes.outcome(gsis, y, pos))
             rows.append(r)
     return rows
