@@ -9,3 +9,4 @@ coverage/
 
 # Daily Sleeper player cache (rebuilt by the server)
 cache/
+__pycache__/

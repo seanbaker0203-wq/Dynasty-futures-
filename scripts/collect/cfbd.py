@@ -8,6 +8,7 @@ Bulk pulls stored in data/college/, so the app never calls CFBD per user.
   Only missing files are fetched (past seasons never change), except the current and previous season, which are
   refreshed each run. About 120 calls for a full first run; a handful a month after.
 
+Run by .github/workflows/college-data.yml (repository secret CFBD_API_KEY).
 Usage: CFBD_API_KEY=... python3 scripts/collect/cfbd.py [first_year=2008]
 """
 import datetime, gzip, json, os, sys, time, urllib.request, urllib.error
