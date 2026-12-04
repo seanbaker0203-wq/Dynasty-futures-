@@ -12,7 +12,7 @@ const keyOf = (l: { platform: string; league_id: string }) => `${l.platform}:${l
 
 /** Which league (and so which mode) you're in, which team you're viewing as, and how fresh the values are. */
 export const LeagueBar: React.FC = () => {
-  const { evaluation, isDemo, isLoading, selectMyTeam, setActiveView, error, syncHistory, switchLeague, setLeagueFormat, format, activePlatform } =
+  const { evaluation, isDemo, isSample, isLoading, selectMyTeam, setActiveView, error, syncHistory, switchLeague, setLeagueFormat, format, activePlatform } =
     useRoster();
   if (!evaluation) return null;
 
@@ -48,8 +48,21 @@ export const LeagueBar: React.FC = () => {
   const groups: LeagueFormat[] = ['dynasty', 'keeper', 'redraft'];
   const formatOf = (l: SavedLeague) => (keyOf(l) === currentKey ? format : l.format || 'dynasty');
 
+  const sampleNote = isSample ? (
+    <div className="rounded-xl border border-gold/50 bg-gold/10 px-4 py-3 text-[14px] flex flex-wrap items-center justify-between gap-2 mb-3">
+      <span>
+        <strong className="text-ink">Sample league.</strong> A real, public 12-team Superflex league on Sleeper. Switch teams with "Viewing as";
+        nothing here is saved.
+      </span>
+      <button type="button" onClick={() => setActiveView('ingest')} className="btn-primary text-[13px] py-1.5 px-3">
+        Load your league
+      </button>
+    </div>
+  ) : null;
+
   return (
     <div className="space-y-2">
+      {sampleNote}
       <div className="flex items-center gap-2">
         <select
           aria-label="League"

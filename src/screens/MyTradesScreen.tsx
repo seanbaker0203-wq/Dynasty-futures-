@@ -48,21 +48,29 @@ const Items: React.FC<{ items: TradeItem[] }> = ({ items }) => (
 
 /** Trade → My trades: every trade you made in your saved leagues, and who's ahead on today's values. */
 export const MyTradesScreen: React.FC = () => {
-  const { syncHistory } = useRoster();
+  const { syncHistory, leagueRequest, evaluation } = useRoster();
   const [data, setData] = useState<LeagueTrades[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [league, setLeague] = useState('all');
-  const key = syncHistory.map((h) => `${h.platform}:${h.league_id}:${h.franchise_id ?? ''}`).join(',');
+  // Your saved leagues, plus the open one (e.g. the sample league, which isn't saved).
+  const open = leagueRequest();
+  const leagues = [
+    ...(open && !syncHistory.some((h) => h.platform === open.platform && h.league_id === open.league_id)
+      ? [{ ...open, league_name: evaluation?.league_name, format: evaluation?.settings?.format }]
+      : []),
+    ...syncHistory,
+  ];
+  const key = leagues.map((h) => `${h.platform}:${h.league_id}:${h.franchise_id ?? ''}`).join(',');
 
   useEffect(() => {
-    if (!syncHistory.length) return;
+    if (!leagues.length) return setData([]);
     const ac = new AbortController();
     setData(null);
     setError(null);
     apiPost<{ leagues: LeagueTrades[] }>(
       '/api/trades/mine',
       {
-        leagues: syncHistory.map((h) => ({
+        leagues: leagues.map((h: any) => ({
           platform: h.platform,
           league_id: h.league_id,
           franchise_id: h.franchise_id,

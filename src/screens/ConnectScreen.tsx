@@ -20,7 +20,7 @@ const HELP: Record<string, { placeholder: string; hint: string }> = {
 };
 
 export const ConnectScreen: React.FC<{ onDone?: () => void }> = ({ onDone }) => {
-  const { syncRoster, switchLeague, loadDemoRoster, isLoading, error, syncHistory, evaluation, isDemo } = useRoster();
+  const { syncRoster, switchLeague, loadSampleLeague, isLoading, error, syncHistory, evaluation, isDemo, isSample } = useRoster();
   const fromYahoo = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('yahoo');
 
   const [platform, setPlatform] = useState<Platform>(fromYahoo ? 'yahoo' : syncHistory[0]?.platform || 'sleeper');
@@ -90,6 +90,8 @@ export const ConnectScreen: React.FC<{ onDone?: () => void }> = ({ onDone }) => 
           {[
             ['Trade ideas for your roster', 'Fair deals with every team, or aimed at the player or pick you want. Keep refreshing until one fits.'],
             ['Contend or rebuild', 'Playoff-schedule upgrades before the deadline, or sell veterans for picks and youth.'],
+            ['Rookies, tested', 'A rookie model replayed on the last ten NFL drafts, scored against draft order and expert rankings.'],
+            ['Your own scouting', 'Grade prospects trait by trait, build your board, print your portfolio.'],
             ['Salary-cap leagues', 'Contracts and cap room are checked on every idea.'],
             ['Every platform', 'Sleeper, MFL, ESPN and Fleaflicker, all your leagues in one place.'],
           ].map(([h, d]) => (
@@ -99,9 +101,18 @@ export const ConnectScreen: React.FC<{ onDone?: () => void }> = ({ onDone }) => 
             </li>
           ))}
         </ul>
+        {!evaluation && (
+          <div className="flex flex-wrap items-center gap-3 pt-3">
+            <button type="button" disabled={isLoading} onClick={() => loadSampleLeague()} className="btn-quiet text-[15px] disabled:opacity-50">
+              {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+              Try it on a sample league
+            </button>
+            <span className="text-[13px] text-muted">A real public league, no sign-up. Or load yours below.</span>
+          </div>
+        )}
       </div>
 
-      {evaluation && !isDemo && (
+      {evaluation && !isDemo && !isSample && (
         <div className="flex flex-wrap items-center justify-between gap-3 border-y border-line py-3">
           <span>
             Loaded: <strong className="text-ink">{evaluation.roster.franchise_name}</strong>
@@ -310,8 +321,8 @@ export const ConnectScreen: React.FC<{ onDone?: () => void }> = ({ onDone }) => 
 
       <p className="text-[14px] text-muted">
         No league handy?{' '}
-        <button type="button" onClick={() => loadDemoRoster('contender')} className="font-semibold text-ink underline underline-offset-4">
-          Look around with sample data
+        <button type="button" disabled={isLoading} onClick={() => loadSampleLeague()} className="font-semibold text-ink underline underline-offset-4">
+          Look around a sample league
         </button>
       </p>
     </div>

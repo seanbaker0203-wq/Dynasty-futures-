@@ -30,7 +30,7 @@ import { usageFor } from './server/sources/usage';
 import { buildLineupReport } from './server/model/lineupReport';
 import { buildFaabGuide } from './server/model/faab';
 import { buildBlindBidGuide } from './server/model/blindBid';
-import { liveDraft } from './server/model/draft';
+import { liveDraft, NoLiveDraft } from './server/model/draft';
 import { scorerFor, cleanScoringRules } from './server/model/scoring';
 import { trackEvents, saveFeedback } from './server/telemetry';
 import { classOutlook } from './server/model/classStrength';
@@ -462,7 +462,12 @@ app.post(
     if (!/^[A-Za-z0-9_-]{1,40}$/.test(leagueId)) throw new LeagueSyncError('Missing league.');
     const team = req.body?.franchise_id ? String(req.body.franchise_id) : null;
     const draftId = req.body?.draft_id ? String(req.body.draft_id) : undefined;
-    res.json(await liveDraft(platform, leagueId, team, getSeasonContext().seasonYear, draftId, { espn_s2: req.body?.espn_s2, swid: req.body?.swid }));
+    try {
+      res.json(await liveDraft(platform, leagueId, team, getSeasonContext().seasonYear, draftId, { espn_s2: req.body?.espn_s2, swid: req.body?.swid }));
+    } catch (e) {
+      if (!(e instanceof NoLiveDraft)) throw e;
+      res.json({ none: true, message: e.message });
+    }
   })
 );
 app.post(

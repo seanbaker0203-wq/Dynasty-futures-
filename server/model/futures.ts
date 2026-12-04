@@ -296,7 +296,10 @@ async function buildBoard(settings: LeagueSettings, key: string): Promise<Board>
     const ownOrMarket = ownV ?? marketV;
     if (ownOrMarket != null) parts.push([WEIGHTS.own, ownOrMarket]);
     if (USE_EXPERTS && expertV != null) parts.push([WEIGHTS.experts, expertV]);
-    const wsum = parts.reduce((s, [w]) => s + w, 0) || 1;
+    // No market price and no trades of our own: the market's share counts as zero rather than being dropped,
+    // so the projection model can't carry a fringe player alone (tied projections all mapped to one value).
+    const unpriced = marketV == null && ownV == null;
+    const wsum = unpriced ? WEIGHTS.model + WEIGHTS.market + WEIGHTS.own : parts.reduce((s, [w]) => s + w, 0) || 1;
     const value = Math.round(parts.reduce((s, [w, v]) => s + w * v, 0) / wsum);
 
     const rawEdge = marketV ? (value - marketV) / marketV : null;

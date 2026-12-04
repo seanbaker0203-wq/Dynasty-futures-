@@ -72,6 +72,7 @@ export const DraftScreen: React.FC = () => {
   const { data: board, loading, error: boardError } = useBoard(settings);
   const canLive = lr?.platform === 'sleeper' || lr?.platform === 'mfl' || lr?.platform === 'espn';
   const [mode, setMode] = useState<'live' | 'manual'>(canLive ? 'live' : 'manual');
+  const [noLive, setNoLive] = useState<string | null>(null);
   const [live, setLive] = useState<LiveDraft | null>(null);
   const [liveError, setLiveError] = useState<string | null>(null);
   const [pos, setPos] = useState('All');
@@ -102,9 +103,14 @@ export const DraftScreen: React.FC = () => {
     let stop = false;
     let timer: number | undefined;
     const tick = () =>
-      apiPost<LiveDraft>('/api/draft/live', { ...lr })
+      apiPost<LiveDraft | { none: true; message: string }>('/api/draft/live', { ...lr })
         .then((d) => {
           if (stop) return;
+          if ('none' in d) {
+            setNoLive(d.message);
+            setMode('manual');
+            return;
+          }
           setLive(d);
           setLiveError(null);
           timer = window.setTimeout(tick, d.status === 'drafting' ? 5000 : 30000);
@@ -282,6 +288,7 @@ export const DraftScreen: React.FC = () => {
         </button>
       </div>
 
+      {mode === 'manual' && noLive && <p className="text-[13px] text-muted">{noLive}</p>}
       {mode === 'live' && liveError && <p className="text-[14px] text-down">{liveError}</p>}
       {mode === 'live' && !live && !liveError && (
         <p className="flex items-center gap-2 text-muted">

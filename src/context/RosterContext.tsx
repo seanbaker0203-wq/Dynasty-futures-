@@ -36,6 +36,7 @@ export type DashboardViewMode =
   | 'gaps'
   | 'season'
   | 'waivers'
+  | 'about'
   | 'terms'
   | 'privacy';
 
@@ -66,6 +67,10 @@ interface RosterContextType {
   /** Load another team in the synced league as the comparison / trade partner */
   compareWithLeagueTeam: (franchiseId: string) => Promise<void>;
   loadDemoRoster: (type: 'juggernaut' | 'contender' | 'rebuild') => void;
+  /** Load the public sample league (a real Sleeper league, read-only, not saved to your leagues) */
+  loadSampleLeague: () => Promise<void>;
+  /** True when the loaded league is the public sample league */
+  isSample: boolean;
   loadComparisonDemo: (type: 'juggernaut' | 'contender' | 'rebuild') => void;
   clearRoster: () => void;
   clearComparisonRoster: () => void;
@@ -119,6 +124,10 @@ async function postSync(req: SyncRequest): Promise<RosterEvaluationResult> {
   return apiPost<RosterEvaluationResult>(endpoint, req);
 }
 
+/** Public sample league: a real, active 12-team Superflex dynasty league on Sleeper with clean team names
+ * (chosen 4 Dec 2026 from public leagues). Viewed as a contending team. */
+export const SAMPLE_LEAGUE: SyncRequest = { platform: 'sleeper', league_id: '1312102028750622720', franchise_id: '2' };
+
 export const RosterProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [evaluation, setEvaluation] = useState<RosterEvaluationResult | null>(null);
   const [comparisonEvaluation, setComparisonEvaluation] = useState<RosterEvaluationResult | null>(null);
@@ -129,6 +138,7 @@ export const RosterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [comparisonError, setComparisonError] = useState<string | null>(null);
   const [activePlatform, setActivePlatform] = useState<Platform>('mfl');
   const [isDemo, setIsDemo] = useState(false);
+  const [isSample, setIsSample] = useState(false);
   const [syncHistory, setSyncHistory] = useState<SavedLeague[]>([]);
   const [partnerId, setPartnerId] = useState<string | null>(null);
   // Last successful request, kept in memory only (may hold an MFL password or API key).
@@ -186,7 +196,7 @@ export const RosterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     });
   };
 
-  const syncRoster = async (req: SyncRequest): Promise<void> => {
+  const syncRoster = async (req: SyncRequest, opts?: { sample?: boolean }): Promise<void> => {
     setIsLoading(true);
     setError(null);
     try {
@@ -201,6 +211,7 @@ export const RosterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       lastSync.current = { ...req, franchise_id: myTeamId };
       setActivePlatform(req.platform);
       setIsDemo(false);
+      setIsSample(!!opts?.sample || (req.platform === SAMPLE_LEAGUE.platform && req.league_id === SAMPLE_LEAGUE.league_id));
       setEvaluation(result);
       setTrackPlatform(req.platform);
       track('league_synced', {
@@ -211,7 +222,9 @@ export const RosterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       // New league or new mode: open its home screen. Same league (refresh, switch team): stay put.
       if (!sameFormat) setActiveView(result.settings?.format === 'redraft' ? 'week' : 'single');
       const myName = result.league_franchises?.find((f) => f.franchise_id === myTeamId)?.franchise_name;
-      saveToHistory({ ...req, franchise_id: myTeamId, league_name: result.league_name || result.roster.league_name, team_name: myName });
+      // The sample league isn't one of yours: don't add it to your saved leagues.
+      if (!(req.platform === SAMPLE_LEAGUE.platform && req.league_id === SAMPLE_LEAGUE.league_id))
+        saveToHistory({ ...req, franchise_id: myTeamId, league_name: result.league_name || result.roster.league_name, team_name: myName });
     } catch (err: any) {
       setError(err.message || 'Sync failed.');
     } finally {
@@ -283,11 +296,31 @@ export const RosterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setHistory(null);
     setError(null);
     setIsDemo(true);
+    setIsSample(false);
     setActivePlatform(DEMO_ROSTERS[type].platform);
     setEvaluation(demoEvaluation(type));
     setComparisonEvaluation(null);
     setActiveView('single');
   };
+
+  const loadSampleLeague = () => {
+    track('sample_league', {});
+    return syncRoster({ ...SAMPLE_LEAGUE }, { sample: true });
+  };
+
+  // chaserings.com/?sample=1 (or /demo) opens straight into the sample league: a link to send people.
+  useEffect(() => {
+    try {
+      const u = new URL(window.location.href);
+      if (u.searchParams.get('sample') === '1' || u.pathname === '/demo') {
+        u.searchParams.delete('sample');
+        window.history.replaceState(null, '', u.pathname === '/demo' ? '/' + u.search : u.pathname + u.search);
+        loadSampleLeague();
+      }
+    } catch {
+      // ignore
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadComparisonDemo = (type: 'juggernaut' | 'contender' | 'rebuild') => {
     setComparisonError(null);
@@ -308,6 +341,8 @@ export const RosterProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         comparisonError,
         activePlatform,
         isDemo,
+        isSample,
+        loadSampleLeague,
         syncRoster,
         syncComparisonRoster,
         selectMyTeam,

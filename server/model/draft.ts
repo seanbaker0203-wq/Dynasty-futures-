@@ -108,7 +108,7 @@ async function mflDraft(leagueId: string, myFranchise: string | null, season: nu
   const [res, lg] = await Promise.all([fetchJson<any>(`${base}&TYPE=draftResults`), fetchJson<any>(`${base}&TYPE=league`)]);
   const unit = asArray<any>(res?.draftResults?.draftUnit)[0];
   const all = asArray<any>(unit?.draftPick);
-  if (!all.length) throw new LeagueSyncError('MFL has no online draft for this league (in-person drafts aren’t recorded there). Use manual mode.');
+  if (!all.length) throw new NoLiveDraft('MFL has no online draft for this league (in-person drafts aren’t recorded there), so the assistant is in manual mode.');
   const names = new Map(asArray<any>(lg?.league?.franchises?.franchise).map((f: any) => [String(f.id), String(f.name)]));
   const round1 = all.filter((p) => Number(p.round) === 1).sort((a, b) => Number(a.pick) - Number(b.pick));
   const teams = round1.length || names.size;
@@ -211,6 +211,9 @@ async function espnDraft(leagueId: string, myTeam: string | null, season: number
       .sort((a, b) => a.pick_no - b.pick_no),
   };
 }
+
+/** Not an error: the league just doesn't draft online. The screen switches to manual mode. */
+export class NoLiveDraft extends Error {}
 
 export async function liveDraft(
   platform: string,

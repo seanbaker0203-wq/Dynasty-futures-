@@ -12,6 +12,7 @@ import { PicksBoardScreen } from './screens/PicksBoardScreen';
 import { IdeasScreen } from './screens/IdeasScreen';
 import { GapsScreen } from './screens/GapsScreen';
 import { PrivacyScreen, TermsScreen } from './screens/LegalScreen';
+import { AboutScreen } from './screens/AboutScreen';
 
 /** Small, always-available links to the legal pages. */
 const LegalLinks: React.FC = () => {
@@ -19,6 +20,9 @@ const LegalLinks: React.FC = () => {
   return (
     <p className="pt-6 text-[12px] text-muted flex gap-3">
       <span>© 2026 Chase Rings</span>
+      <button type="button" className="underline underline-offset-2" onClick={() => setActiveView('about')}>
+        How it works
+      </button>
       <button type="button" className="underline underline-offset-2" onClick={() => setActiveView('terms')}>
         Terms
       </button>
@@ -62,7 +66,7 @@ const DESTINATIONS: { id: Destination; label: string; icon: React.FC<{ className
   { id: 'league', label: 'League', icon: Trophy, views: ['league', 'compare', 'trades', 'picks', 'freeagents', 'records', 'draft'] },
   { id: 'values', label: 'Values', icon: LineChart, views: ['values', 'movers', 'market', 'rookies', 'watchlist'] },
   { id: 'trade', label: 'Trade', icon: ArrowLeftRight, views: ['trade', 'ideas', 'gaps', 'mytrades'] },
-  { id: 'connect', label: 'Connect', icon: Link2, views: ['ingest', 'terms', 'privacy'] },
+  { id: 'connect', label: 'Connect', icon: Link2, views: ['ingest', 'terms', 'privacy', 'about'] },
 ];
 
 const destinationOf = (view: DashboardViewMode): Destination =>
@@ -168,6 +172,14 @@ const AppContent: React.FC = () => {
         {evaluation && current !== 'connect' && <LeagueBar />}
 
         {current === 'connect' && activeView === 'ingest' && <ConnectScreen onDone={() => go('team')} />}
+        {activeView === 'about' && (
+          <>
+            <button type="button" className="text-[14px] font-semibold text-muted underline underline-offset-2" onClick={() => go(evaluation ? 'team' : 'connect')}>
+              ← Back
+            </button>
+            <AboutScreen />
+          </>
+        )}
         {(activeView === 'terms' || activeView === 'privacy') && (
           <>
             <button type="button" className="text-[14px] font-semibold text-muted underline underline-offset-2" onClick={() => go(evaluation ? 'team' : 'connect')}>
