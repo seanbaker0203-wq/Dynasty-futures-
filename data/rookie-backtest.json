@@ -1,0 +1,2158 @@
+{
+ "built": "2026-12-04",
+ "years": [
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "dev_years": [
+  2016,
+  2017,
+  2018,
+  2019,
+  2020,
+  2021,
+  2022
+ ],
+ "holdout_years": [
+  2023,
+  2024,
+  2025
+ ],
+ "market_years": [
+  2019,
+  2020,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025
+ ],
+ "hit_definition": "top-24 RB/WR or top-12 QB/TE half-PPR points per game (8+ games) in the first three seasons; 2025 class: first two",
+ "all_years": {
+  "v2": {
+   "QB": {
+    "auc": 0.875,
+    "spearman_pts": 0.653,
+    "n": 113,
+    "hits": 19
+   },
+   "RB": {
+    "auc": 0.848,
+    "spearman_pts": 0.637,
+    "n": 199,
+    "hits": 53
+   },
+   "WR": {
+    "auc": 0.865,
+    "spearman_pts": 0.624,
+    "n": 308,
+    "hits": 49
+   },
+   "TE": {
+    "auc": 0.891,
+    "spearman_pts": 0.667,
+    "n": 127,
+    "hits": 19
+   },
+   "ALL": {
+    "auc": 0.859,
+    "spearman_pts": null,
+    "n": 747,
+    "hits": null
+   }
+  },
+  "draft_slot": {
+   "QB": {
+    "auc": 0.828,
+    "spearman_pts": 0.633,
+    "n": 113,
+    "hits": 19
+   },
+   "RB": {
+    "auc": 0.824,
+    "spearman_pts": 0.609,
+    "n": 199,
+    "hits": 53
+   },
+   "WR": {
+    "auc": 0.866,
+    "spearman_pts": 0.617,
+    "n": 308,
+    "hits": 49
+   },
+   "TE": {
+    "auc": 0.876,
+    "spearman_pts": 0.644,
+    "n": 127,
+    "hits": 19
+   },
+   "ALL": {
+    "auc": 0.842,
+    "spearman_pts": null,
+    "n": 747,
+    "hits": null
+   }
+  },
+  "market": {
+   "QB": {
+    "auc": 0.849,
+    "spearman_pts": 0.605,
+    "n": 78,
+    "hits": 13
+   },
+   "RB": {
+    "auc": 0.856,
+    "spearman_pts": 0.618,
+    "n": 139,
+    "hits": 34
+   },
+   "WR": {
+    "auc": 0.88,
+    "spearman_pts": 0.611,
+    "n": 218,
+    "hits": 38
+   },
+   "TE": {
+    "auc": 0.874,
+    "spearman_pts": 0.6,
+    "n": 96,
+    "hits": 11
+   },
+   "ALL": {
+    "auc": 0.862,
+    "spearman_pts": null,
+    "n": 531,
+    "hits": null
+   }
+  },
+  "v2+market": {
+   "QB": {
+    "auc": 0.859,
+    "spearman_pts": 0.598,
+    "n": 78,
+    "hits": 13
+   },
+   "RB": {
+    "auc": 0.858,
+    "spearman_pts": 0.634,
+    "n": 139,
+    "hits": 34
+   },
+   "WR": {
+    "auc": 0.888,
+    "spearman_pts": 0.627,
+    "n": 218,
+    "hits": 38
+   },
+   "TE": {
+    "auc": 0.907,
+    "spearman_pts": 0.662,
+    "n": 96,
+    "hits": 11
+   },
+   "ALL": {
+    "auc": 0.871,
+    "spearman_pts": null,
+    "n": 531,
+    "hits": null
+   }
+  }
+ },
+ "holdout": {
+  "v2": {
+   "QB": {
+    "auc": 0.844,
+    "spearman_pts": 0.551,
+    "n": 37,
+    "hits": 5
+   },
+   "RB": {
+    "auc": 0.822,
+    "spearman_pts": 0.562,
+    "n": 60,
+    "hits": 13
+   },
+   "WR": {
+    "auc": 0.902,
+    "spearman_pts": 0.627,
+    "n": 94,
+    "hits": 16
+   },
+   "TE": {
+    "auc": 0.924,
+    "spearman_pts": 0.605,
+    "n": 42,
+    "hits": 5
+   },
+   "ALL": {
+    "auc": 0.869,
+    "spearman_pts": null,
+    "n": 233,
+    "hits": null
+   }
+  },
+  "draft_slot": {
+   "QB": {
+    "auc": 0.844,
+    "spearman_pts": 0.697,
+    "n": 37,
+    "hits": 5
+   },
+   "RB": {
+    "auc": 0.851,
+    "spearman_pts": 0.557,
+    "n": 60,
+    "hits": 13
+   },
+   "WR": {
+    "auc": 0.902,
+    "spearman_pts": 0.626,
+    "n": 94,
+    "hits": 16
+   },
+   "TE": {
+    "auc": 0.93,
+    "spearman_pts": 0.753,
+    "n": 42,
+    "hits": 5
+   },
+   "ALL": {
+    "auc": 0.878,
+    "spearman_pts": null,
+    "n": 233,
+    "hits": null
+   }
+  },
+  "market": {
+   "QB": {
+    "auc": 0.844,
+    "spearman_pts": 0.654,
+    "n": 37,
+    "hits": 5
+   },
+   "RB": {
+    "auc": 0.858,
+    "spearman_pts": 0.564,
+    "n": 60,
+    "hits": 13
+   },
+   "WR": {
+    "auc": 0.893,
+    "spearman_pts": 0.666,
+    "n": 94,
+    "hits": 16
+   },
+   "TE": {
+    "auc": 0.941,
+    "spearman_pts": 0.687,
+    "n": 42,
+    "hits": 5
+   },
+   "ALL": {
+    "auc": 0.879,
+    "spearman_pts": null,
+    "n": 233,
+    "hits": null
+   }
+  },
+  "v2+market": {
+   "QB": {
+    "auc": 0.844,
+    "spearman_pts": 0.63,
+    "n": 37,
+    "hits": 5
+   },
+   "RB": {
+    "auc": 0.849,
+    "spearman_pts": 0.585,
+    "n": 60,
+    "hits": 13
+   },
+   "WR": {
+    "auc": 0.906,
+    "spearman_pts": 0.661,
+    "n": 94,
+    "hits": 16
+   },
+   "TE": {
+    "auc": 0.941,
+    "spearman_pts": 0.663,
+    "n": 42,
+    "hits": 5
+   },
+   "ALL": {
+    "auc": 0.881,
+    "spearman_pts": null,
+    "n": 233,
+    "hits": null
+   }
+  }
+ },
+ "market_years_only": {
+  "v2": {
+   "QB": {
+    "auc": 0.859,
+    "spearman_pts": 0.605,
+    "n": 78,
+    "hits": 13
+   },
+   "RB": {
+    "auc": 0.844,
+    "spearman_pts": 0.63,
+    "n": 139,
+    "hits": 34
+   },
+   "WR": {
+    "auc": 0.88,
+    "spearman_pts": 0.613,
+    "n": 218,
+    "hits": 38
+   },
+   "TE": {
+    "auc": 0.882,
+    "spearman_pts": 0.641,
+    "n": 96,
+    "hits": 11
+   },
+   "ALL": {
+    "auc": 0.86,
+    "spearman_pts": null,
+    "n": 531,
+    "hits": null
+   }
+  },
+  "draft_slot": {
+   "QB": {
+    "auc": 0.821,
+    "spearman_pts": 0.605,
+    "n": 78,
+    "hits": 13
+   },
+   "RB": {
+    "auc": 0.838,
+    "spearman_pts": 0.612,
+    "n": 139,
+    "hits": 34
+   },
+   "WR": {
+    "auc": 0.883,
+    "spearman_pts": 0.61,
+    "n": 218,
+    "hits": 38
+   },
+   "TE": {
+    "auc": 0.875,
+    "spearman_pts": 0.616,
+    "n": 96,
+    "hits": 11
+   },
+   "ALL": {
+    "auc": 0.853,
+    "spearman_pts": null,
+    "n": 531,
+    "hits": null
+   }
+  },
+  "market": {
+   "QB": {
+    "auc": 0.849,
+    "spearman_pts": 0.605,
+    "n": 78,
+    "hits": 13
+   },
+   "RB": {
+    "auc": 0.856,
+    "spearman_pts": 0.618,
+    "n": 139,
+    "hits": 34
+   },
+   "WR": {
+    "auc": 0.88,
+    "spearman_pts": 0.611,
+    "n": 218,
+    "hits": 38
+   },
+   "TE": {
+    "auc": 0.874,
+    "spearman_pts": 0.6,
+    "n": 96,
+    "hits": 11
+   },
+   "ALL": {
+    "auc": 0.862,
+    "spearman_pts": null,
+    "n": 531,
+    "hits": null
+   }
+  },
+  "v2+market": {
+   "QB": {
+    "auc": 0.859,
+    "spearman_pts": 0.598,
+    "n": 78,
+    "hits": 13
+   },
+   "RB": {
+    "auc": 0.858,
+    "spearman_pts": 0.634,
+    "n": 139,
+    "hits": 34
+   },
+   "WR": {
+    "auc": 0.888,
+    "spearman_pts": 0.627,
+    "n": 218,
+    "hits": 38
+   },
+   "TE": {
+    "auc": 0.907,
+    "spearman_pts": 0.662,
+    "n": 96,
+    "hits": 11
+   },
+   "ALL": {
+    "auc": 0.871,
+    "spearman_pts": null,
+    "n": 531,
+    "hits": null
+   }
+  }
+ },
+ "top24": {
+  "v2": {
+   "hits_per_class": 11.1,
+   "pts_per_class": 7892
+  },
+  "draft_slot": {
+   "hits_per_class": 10.3,
+   "pts_per_class": 7696
+  },
+  "market": {
+   "hits_per_class": 10.71,
+   "pts_per_class": 7688
+  },
+  "v2+market": {
+   "hits_per_class": 11.0,
+   "pts_per_class": 7811
+  }
+ },
+ "top24_market_years": {
+  "v2": {
+   "hits_per_class": 10.71,
+   "pts_per_class": 7597
+  },
+  "draft_slot": {
+   "hits_per_class": 10.14,
+   "pts_per_class": 7640
+  },
+  "market": {
+   "hits_per_class": 10.71,
+   "pts_per_class": 7688
+  },
+  "v2+market": {
+   "hits_per_class": 11.0,
+   "pts_per_class": 7811
+  }
+ },
+ "top24_holdout": {
+  "v2": {
+   "hits_per_class": 11.0,
+   "pts_per_class": 7085
+  },
+  "draft_slot": {
+   "hits_per_class": 10.0,
+   "pts_per_class": 6769
+  },
+  "market": {
+   "hits_per_class": 10.33,
+   "pts_per_class": 6876
+  },
+  "v2+market": {
+   "hits_per_class": 11.33,
+   "pts_per_class": 7196
+  }
+ },
+ "calibration_raw": [
+  {
+   "range": "0-10%",
+   "n": 269,
+   "predicted": 0.069,
+   "actual": 0.019
+  },
+  {
+   "range": "10-20%",
+   "n": 258,
+   "predicted": 0.144,
+   "actual": 0.124
+  },
+  {
+   "range": "20-35%",
+   "n": 117,
+   "predicted": 0.265,
+   "actual": 0.325
+  },
+  {
+   "range": "35-50%",
+   "n": 46,
+   "predicted": 0.411,
+   "actual": 0.565
+  },
+  {
+   "range": "50-70%",
+   "n": 44,
+   "predicted": 0.584,
+   "actual": 0.636
+  },
+  {
+   "range": "70-100%",
+   "n": 13,
+   "predicted": 0.806,
+   "actual": 0.846
+  }
+ ],
+ "vs_market_bootstrap": {
+  "v2": {
+   "diff": -0.014,
+   "lo90": -0.039,
+   "hi90": 0.012,
+   "p_better": 0.19
+  },
+  "v2+market": {
+   "diff": 0.006,
+   "lo90": -0.007,
+   "hi90": 0.02,
+   "p_better": 0.78
+  },
+  "draft_slot": {
+   "diff": -0.035,
+   "lo90": -0.059,
+   "hi90": -0.01,
+   "p_better": 0.01
+  }
+ },
+ "classes": {
+  "2016": {
+   "holdout": false,
+   "market_timing": null,
+   "auc": {
+    "v2": 0.846,
+    "draft_slot": 0.813
+   },
+   "hits": 13,
+   "players": 69,
+   "model_top12": [
+    {
+     "name": "Ezekiel Elliott",
+     "pos": "RB",
+     "pick": 4,
+     "odds": 0.731,
+     "hit": 1,
+     "best_rank": 3
+    },
+    {
+     "name": "Hunter Henry",
+     "pos": "TE",
+     "pick": 35,
+     "odds": 0.689,
+     "hit": 1,
+     "best_rank": 6
+    },
+    {
+     "name": "Jared Goff",
+     "pos": "QB",
+     "pick": 1,
+     "odds": 0.408,
+     "hit": 1,
+     "best_rank": 9
+    },
+    {
+     "name": "Derrick Henry",
+     "pos": "RB",
+     "pick": 45,
+     "odds": 0.372,
+     "hit": 1,
+     "best_rank": 19
+    },
+    {
+     "name": "Austin Hooper",
+     "pos": "TE",
+     "pick": 81,
+     "odds": 0.362,
+     "hit": 1,
+     "best_rank": 9
+    },
+    {
+     "name": "Corey Coleman",
+     "pos": "WR",
+     "pick": 15,
+     "odds": 0.315,
+     "hit": 0,
+     "best_rank": 62
+    },
+    {
+     "name": "Nick Vannett",
+     "pos": "TE",
+     "pick": 94,
+     "odds": 0.264,
+     "hit": 0,
+     "best_rank": 35
+    },
+    {
+     "name": "Josh Doctson",
+     "pos": "WR",
+     "pick": 22,
+     "odds": 0.257,
+     "hit": 0,
+     "best_rank": 61
+    },
+    {
+     "name": "Kenyan Drake",
+     "pos": "RB",
+     "pick": 73,
+     "odds": 0.251,
+     "hit": 1,
+     "best_rank": 23
+    },
+    {
+     "name": "Kenneth Dixon",
+     "pos": "RB",
+     "pick": 134,
+     "odds": 0.249,
+     "hit": 0,
+     "best_rank": 45
+    },
+    {
+     "name": "C.J. Prosise",
+     "pos": "RB",
+     "pick": 90,
+     "odds": 0.244,
+     "hit": 0,
+     "best_rank": null
+    },
+    {
+     "name": "Laquon Treadwell",
+     "pos": "WR",
+     "pick": 23,
+     "odds": 0.243,
+     "hit": 0,
+     "best_rank": 110
+    }
+   ],
+   "disagreements": []
+  },
+  "2017": {
+   "holdout": false,
+   "market_timing": null,
+   "auc": {
+    "v2": 0.832,
+    "draft_slot": 0.767
+   },
+   "hits": 19,
+   "players": 73,
+   "model_top12": [
+    {
+     "name": "Christian McCaffrey",
+     "pos": "RB",
+     "pick": 8,
+     "odds": 0.797,
+     "hit": 1,
+     "best_rank": 1
+    },
+    {
+     "name": "Leonard Fournette",
+     "pos": "RB",
+     "pick": 4,
+     "odds": 0.797,
+     "hit": 1,
+     "best_rank": 6
+    },
+    {
+     "name": "Corey Davis",
+     "pos": "WR",
+     "pick": 5,
+     "odds": 0.707,
+     "hit": 0,
+     "best_rank": 36
+    },
+    {
+     "name": "Evan Engram",
+     "pos": "TE",
+     "pick": 23,
+     "odds": 0.67,
+     "hit": 1,
+     "best_rank": 4
+    },
+    {
+     "name": "Mike Williams",
+     "pos": "WR",
+     "pick": 7,
+     "odds": 0.669,
+     "hit": 0,
+     "best_rank": 29
+    },
+    {
+     "name": "John Ross",
+     "pos": "WR",
+     "pick": 9,
+     "odds": 0.612,
+     "hit": 0,
+     "best_rank": 37
+    },
+    {
+     "name": "O.J. Howard",
+     "pos": "TE",
+     "pick": 19,
+     "odds": 0.584,
+     "hit": 1,
+     "best_rank": 5
+    },
+    {
+     "name": "David Njoku",
+     "pos": "TE",
+     "pick": 29,
+     "odds": 0.562,
+     "hit": 1,
+     "best_rank": 10
+    },
+    {
+     "name": "Dalvin Cook",
+     "pos": "RB",
+     "pick": 41,
+     "odds": 0.543,
+     "hit": 1,
+     "best_rank": 3
+    },
+    {
+     "name": "Gerald Everett",
+     "pos": "TE",
+     "pick": 44,
+     "odds": 0.505,
+     "hit": 0,
+     "best_rank": 20
+    },
+    {
+     "name": "Joe Mixon",
+     "pos": "RB",
+     "pick": 48,
+     "odds": 0.482,
+     "hit": 1,
+     "best_rank": 9
+    },
+    {
+     "name": "Kareem Hunt",
+     "pos": "RB",
+     "pick": 86,
+     "odds": 0.324,
+     "hit": 1,
+     "best_rank": 5
+    }
+   ],
+   "disagreements": []
+  },
+  "2018": {
+   "holdout": false,
+   "market_timing": null,
+   "auc": {
+    "v2": 0.863,
+    "draft_slot": 0.89
+   },
+   "hits": 12,
+   "players": 74,
+   "model_top12": [
+    {
+     "name": "Saquon Barkley",
+     "pos": "RB",
+     "pick": 2,
+     "odds": 0.856,
+     "hit": 1,
+     "best_rank": 2
+    },
+    {
+     "name": "Sony Michel",
+     "pos": "RB",
+     "pick": 31,
+     "odds": 0.573,
+     "hit": 0,
+     "best_rank": 30
+    },
+    {
+     "name": "Ronald Jones II",
+     "pos": "RB",
+     "pick": 38,
+     "odds": 0.524,
+     "hit": 1,
+     "best_rank": 20
+    },
+    {
+     "name": "Nick Chubb",
+     "pos": "RB",
+     "pick": 35,
+     "odds": 0.514,
+     "hit": 1,
+     "best_rank": 5
+    },
+    {
+     "name": "Rashaad Penny",
+     "pos": "RB",
+     "pick": 27,
+     "odds": 0.511,
+     "hit": 0,
+     "best_rank": 43
+    },
+    {
+     "name": "Kerryon Johnson",
+     "pos": "RB",
+     "pick": 43,
+     "odds": 0.477,
+     "hit": 1,
+     "best_rank": 18
+    },
+    {
+     "name": "Hayden Hurst",
+     "pos": "TE",
+     "pick": 25,
+     "odds": 0.447,
+     "hit": 0,
+     "best_rank": 16
+    },
+    {
+     "name": "Baker Mayfield",
+     "pos": "QB",
+     "pick": 1,
+     "odds": 0.415,
+     "hit": 0,
+     "best_rank": 20
+    },
+    {
+     "name": "Mike Gesicki",
+     "pos": "TE",
+     "pick": 42,
+     "odds": 0.406,
+     "hit": 1,
+     "best_rank": 8
+    },
+    {
+     "name": "Derrius Guice",
+     "pos": "RB",
+     "pick": 59,
+     "odds": 0.38,
+     "hit": 0,
+     "best_rank": null
+    },
+    {
+     "name": "Royce Freeman",
+     "pos": "RB",
+     "pick": 71,
+     "odds": 0.371,
+     "hit": 0,
+     "best_rank": 46
+    },
+    {
+     "name": "Calvin Ridley",
+     "pos": "WR",
+     "pick": 26,
+     "odds": 0.324,
+     "hit": 1,
+     "best_rank": 4
+    }
+   ],
+   "disagreements": []
+  },
+  "2019": {
+   "holdout": false,
+   "market_timing": "post",
+   "auc": {
+    "v2": 0.804,
+    "draft_slot": 0.791,
+    "market": 0.842,
+    "v2+market": 0.848
+   },
+   "hits": 16,
+   "players": 78,
+   "model_top12": [
+    {
+     "name": "Noah Fant",
+     "pos": "TE",
+     "pick": 20,
+     "odds": 0.685,
+     "hit": 1,
+     "best_rank": 12
+    },
+    {
+     "name": "T.J. Hockenson",
+     "pos": "TE",
+     "pick": 8,
+     "odds": 0.613,
+     "hit": 1,
+     "best_rank": 7
+    },
+    {
+     "name": "Kyler Murray",
+     "pos": "QB",
+     "pick": 1,
+     "odds": 0.61,
+     "hit": 1,
+     "best_rank": 4
+    },
+    {
+     "name": "Josh Jacobs",
+     "pos": "RB",
+     "pick": 24,
+     "odds": 0.59,
+     "hit": 1,
+     "best_rank": 10
+    },
+    {
+     "name": "Irv Smith Jr.",
+     "pos": "TE",
+     "pick": 50,
+     "odds": 0.429,
+     "hit": 0,
+     "best_rank": 24
+    },
+    {
+     "name": "Miles Sanders",
+     "pos": "RB",
+     "pick": 53,
+     "odds": 0.41,
+     "hit": 1,
+     "best_rank": 16
+    },
+    {
+     "name": "Devin Singletary",
+     "pos": "RB",
+     "pick": 74,
+     "odds": 0.367,
+     "hit": 0,
+     "best_rank": 26
+    },
+    {
+     "name": "Darrell Henderson",
+     "pos": "RB",
+     "pick": 70,
+     "odds": 0.354,
+     "hit": 1,
+     "best_rank": 20
+    },
+    {
+     "name": "David Montgomery",
+     "pos": "RB",
+     "pick": 73,
+     "odds": 0.342,
+     "hit": 1,
+     "best_rank": 7
+    },
+    {
+     "name": "Daniel Jones",
+     "pos": "QB",
+     "pick": 6,
+     "odds": 0.327,
+     "hit": 0,
+     "best_rank": 15
+    },
+    {
+     "name": "Damien Harris",
+     "pos": "RB",
+     "pick": 87,
+     "odds": 0.315,
+     "hit": 1,
+     "best_rank": 15
+    },
+    {
+     "name": "Josh Oliver",
+     "pos": "TE",
+     "pick": 69,
+     "odds": 0.312,
+     "hit": 0,
+     "best_rank": 71
+    }
+   ],
+   "disagreements": [
+    {
+     "name": "Kelvin Harmon",
+     "pos": "WR",
+     "pick": 206,
+     "model_rank": 72,
+     "market_rank": -27,
+     "hit": 0,
+     "best_rank": 114
+    },
+    {
+     "name": "Drew Sample",
+     "pos": "TE",
+     "pick": 52,
+     "model_rank": 14,
+     "market_rank": 113,
+     "hit": 0,
+     "best_rank": 47
+    },
+    {
+     "name": "Kahale Warring",
+     "pos": "TE",
+     "pick": 86,
+     "model_rank": 22,
+     "market_rank": 121,
+     "hit": 0,
+     "best_rank": null
+    },
+    {
+     "name": "Hakeem Butler",
+     "pos": "WR",
+     "pick": 103,
+     "model_rank": 48,
+     "market_rank": -51,
+     "hit": 0,
+     "best_rank": null
+    },
+    {
+     "name": "Josh Oliver",
+     "pos": "TE",
+     "pick": 69,
+     "model_rank": 12,
+     "market_rank": 111,
+     "hit": 0,
+     "best_rank": 71
+    },
+    {
+     "name": "DK Metcalf",
+     "pos": "WR",
+     "pick": 64,
+     "model_rank": 35,
+     "market_rank": -64,
+     "hit": 1,
+     "best_rank": 10
+    },
+    {
+     "name": "Qadree Ollison",
+     "pos": "RB",
+     "pick": 152,
+     "model_rank": 30,
+     "market_rank": 129,
+     "hit": 0,
+     "best_rank": null
+    },
+    {
+     "name": "Daniel Jones",
+     "pos": "QB",
+     "pick": 6,
+     "model_rank": 10,
+     "market_rank": 109,
+     "hit": 0,
+     "best_rank": 15
+    }
+   ]
+  },
+  "2020": {
+   "holdout": false,
+   "market_timing": "pre",
+   "auc": {
+    "v2": 0.866,
+    "draft_slot": 0.953,
+    "market": 0.915,
+    "v2+market": 0.912
+   },
+   "hits": 14,
+   "players": 76,
+   "model_top12": [
+    {
+     "name": "Clyde Edwards-Helaire",
+     "pos": "RB",
+     "pick": 32,
+     "odds": 0.618,
+     "hit": 1,
+     "best_rank": 22
+    },
+    {
+     "name": "Jonathan Taylor",
+     "pos": "RB",
+     "pick": 41,
+     "odds": 0.599,
+     "hit": 1,
+     "best_rank": 2
+    },
+    {
+     "name": "Joe Burrow",
+     "pos": "QB",
+     "pick": 1,
+     "odds": 0.591,
+     "hit": 1,
+     "best_rank": 4
+    },
+    {
+     "name": "D'Andre Swift",
+     "pos": "RB",
+     "pick": 35,
+     "odds": 0.591,
+     "hit": 1,
+     "best_rank": 12
+    },
+    {
+     "name": "Cam Akers",
+     "pos": "RB",
+     "pick": 52,
+     "odds": 0.513,
+     "hit": 0,
+     "best_rank": 36
+    },
+    {
+     "name": "J.K. Dobbins",
+     "pos": "RB",
+     "pick": 55,
+     "odds": 0.51,
+     "hit": 0,
+     "best_rank": 27
+    },
+    {
+     "name": "AJ Dillon",
+     "pos": "RB",
+     "pick": 62,
+     "odds": 0.469,
+     "hit": 0,
+     "best_rank": 31
+    },
+    {
+     "name": "Zack Moss",
+     "pos": "RB",
+     "pick": 86,
+     "odds": 0.467,
+     "hit": 0,
+     "best_rank": 47
+    },
+    {
+     "name": "Ke'Shawn Vaughn",
+     "pos": "RB",
+     "pick": 76,
+     "odds": 0.425,
+     "hit": 0,
+     "best_rank": null
+    },
+    {
+     "name": "Henry Ruggs III",
+     "pos": "WR",
+     "pick": 12,
+     "odds": 0.416,
+     "hit": 0,
+     "best_rank": 90
+    },
+    {
+     "name": "Jerry Jeudy",
+     "pos": "WR",
+     "pick": 15,
+     "odds": 0.384,
+     "hit": 1,
+     "best_rank": 20
+    },
+    {
+     "name": "Cole Kmet",
+     "pos": "TE",
+     "pick": 43,
+     "odds": 0.378,
+     "hit": 0,
+     "best_rank": 16
+    }
+   ],
+   "disagreements": [
+    {
+     "name": "Josiah Deguara",
+     "pos": "TE",
+     "pick": 94,
+     "model_rank": 21,
+     "market_rank": 120,
+     "hit": 0,
+     "best_rank": 44
+    },
+    {
+     "name": "Donovan Peoples-Jones",
+     "pos": "WR",
+     "pick": 187,
+     "model_rank": 55,
+     "market_rank": -44,
+     "hit": 0,
+     "best_rank": 51
+    },
+    {
+     "name": "Antonio Gandy-Golden",
+     "pos": "WR",
+     "pick": 142,
+     "model_rank": 56,
+     "market_rank": -43,
+     "hit": 0,
+     "best_rank": null
+    },
+    {
+     "name": "Denzel Mims",
+     "pos": "WR",
+     "pick": 59,
+     "model_rank": 38,
+     "market_rank": -61,
+     "hit": 0,
+     "best_rank": 91
+    },
+    {
+     "name": "Tyler Johnson",
+     "pos": "WR",
+     "pick": 161,
+     "model_rank": 52,
+     "market_rank": -47,
+     "hit": 0,
+     "best_rank": 113
+    },
+    {
+     "name": "Bryan Edwards",
+     "pos": "WR",
+     "pick": 81,
+     "model_rank": 42,
+     "market_rank": -57,
+     "hit": 0,
+     "best_rank": 81
+    },
+    {
+     "name": "Harrison Bryant",
+     "pos": "TE",
+     "pick": 115,
+     "model_rank": 20,
+     "market_rank": 119,
+     "hit": 0,
+     "best_rank": 40
+    },
+    {
+     "name": "Cole Kmet",
+     "pos": "TE",
+     "pick": 43,
+     "model_rank": 12,
+     "market_rank": 111,
+     "hit": 0,
+     "best_rank": 16
+    }
+   ]
+  },
+  "2021": {
+   "holdout": false,
+   "market_timing": "post",
+   "auc": {
+    "v2": 0.825,
+    "draft_slot": 0.815,
+    "market": 0.884,
+    "v2+market": 0.869
+   },
+   "hits": 12,
+   "players": 72,
+   "model_top12": [
+    {
+     "name": "Travis Etienne",
+     "pos": "RB",
+     "pick": 25,
+     "odds": 0.766,
+     "hit": 1,
+     "best_rank": 6
+    },
+    {
+     "name": "Kyle Pitts",
+     "pos": "TE",
+     "pick": 4,
+     "odds": 0.758,
+     "hit": 0,
+     "best_rank": 13
+    },
+    {
+     "name": "Najee Harris",
+     "pos": "RB",
+     "pick": 24,
+     "odds": 0.73,
+     "hit": 1,
+     "best_rank": 8
+    },
+    {
+     "name": "Ja'Marr Chase",
+     "pos": "WR",
+     "pick": 5,
+     "odds": 0.604,
+     "hit": 1,
+     "best_rank": 4
+    },
+    {
+     "name": "Jaylen Waddle",
+     "pos": "WR",
+     "pick": 6,
+     "odds": 0.603,
+     "hit": 1,
+     "best_rank": 13
+    },
+    {
+     "name": "Javonte Williams",
+     "pos": "RB",
+     "pick": 35,
+     "odds": 0.597,
+     "hit": 0,
+     "best_rank": 26
+    },
+    {
+     "name": "Trevor Lawrence",
+     "pos": "QB",
+     "pick": 1,
+     "odds": 0.521,
+     "hit": 1,
+     "best_rank": 11
+    },
+    {
+     "name": "DeVonta Smith",
+     "pos": "WR",
+     "pick": 10,
+     "odds": 0.491,
+     "hit": 1,
+     "best_rank": 16
+    },
+    {
+     "name": "Zach Wilson",
+     "pos": "QB",
+     "pick": 2,
+     "odds": 0.447,
+     "hit": 0,
+     "best_rank": 30
+    },
+    {
+     "name": "Kadarius Toney",
+     "pos": "WR",
+     "pick": 20,
+     "odds": 0.339,
+     "hit": 0,
+     "best_rank": 64
+    },
+    {
+     "name": "Michael Carter",
+     "pos": "RB",
+     "pick": 107,
+     "odds": 0.323,
+     "hit": 0,
+     "best_rank": 33
+    },
+    {
+     "name": "Justin Fields",
+     "pos": "QB",
+     "pick": 11,
+     "odds": 0.317,
+     "hit": 1,
+     "best_rank": 5
+    }
+   ],
+   "disagreements": [
+    {
+     "name": "Tommy Tremble",
+     "pos": "TE",
+     "pick": 83,
+     "model_rank": 14,
+     "market_rank": 113,
+     "hit": 0,
+     "best_rank": 42
+    },
+    {
+     "name": "Amon-Ra St. Brown",
+     "pos": "WR",
+     "pick": 112,
+     "model_rank": 52,
+     "market_rank": -47,
+     "hit": 1,
+     "best_rank": 4
+    },
+    {
+     "name": "Tylan Wallace",
+     "pos": "WR",
+     "pick": 131,
+     "model_rank": 55,
+     "market_rank": -44,
+     "hit": 0,
+     "best_rank": 150
+    },
+    {
+     "name": "Dyami Brown",
+     "pos": "WR",
+     "pick": 82,
+     "model_rank": 36,
+     "market_rank": -63,
+     "hit": 0,
+     "best_rank": 112
+    },
+    {
+     "name": "Amari Rodgers",
+     "pos": "WR",
+     "pick": 85,
+     "model_rank": 37,
+     "market_rank": -62,
+     "hit": 0,
+     "best_rank": 128
+    },
+    {
+     "name": "Kellen Mond",
+     "pos": "QB",
+     "pick": 66,
+     "model_rank": 27,
+     "market_rank": 126,
+     "hit": 0,
+     "best_rank": null
+    },
+    {
+     "name": "Brevin Jordan",
+     "pos": "TE",
+     "pick": 147,
+     "model_rank": 21,
+     "market_rank": 120,
+     "hit": 0,
+     "best_rank": 23
+    },
+    {
+     "name": "Nico Collins",
+     "pos": "WR",
+     "pick": 89,
+     "model_rank": 40,
+     "market_rank": -59,
+     "hit": 1,
+     "best_rank": 6
+    }
+   ]
+  },
+  "2022": {
+   "holdout": false,
+   "market_timing": "post",
+   "auc": {
+    "v2": 0.848,
+    "draft_slot": 0.702,
+    "market": 0.771,
+    "v2+market": 0.817
+   },
+   "hits": 15,
+   "players": 72,
+   "model_top12": [
+    {
+     "name": "Breece Hall",
+     "pos": "RB",
+     "pick": 36,
+     "odds": 0.645,
+     "hit": 1,
+     "best_rank": 7
+    },
+    {
+     "name": "Drake London",
+     "pos": "WR",
+     "pick": 8,
+     "odds": 0.568,
+     "hit": 1,
+     "best_rank": 13
+    },
+    {
+     "name": "Garrett Wilson",
+     "pos": "WR",
+     "pick": 10,
+     "odds": 0.519,
+     "hit": 1,
+     "best_rank": 22
+    },
+    {
+     "name": "Chris Olave",
+     "pos": "WR",
+     "pick": 11,
+     "odds": 0.496,
+     "hit": 1,
+     "best_rank": 20
+    },
+    {
+     "name": "Ken Walker III",
+     "pos": "RB",
+     "pick": 41,
+     "odds": 0.479,
+     "hit": 1,
+     "best_rank": 14
+    },
+    {
+     "name": "Jameson Williams",
+     "pos": "WR",
+     "pick": 12,
+     "odds": 0.477,
+     "hit": 1,
+     "best_rank": 19
+    },
+    {
+     "name": "James Cook",
+     "pos": "RB",
+     "pick": 63,
+     "odds": 0.422,
+     "hit": 1,
+     "best_rank": 10
+    },
+    {
+     "name": "Jahan Dotson",
+     "pos": "WR",
+     "pick": 16,
+     "odds": 0.413,
+     "hit": 0,
+     "best_rank": 37
+    },
+    {
+     "name": "Treylon Burks",
+     "pos": "WR",
+     "pick": 18,
+     "odds": 0.387,
+     "hit": 0,
+     "best_rank": 67
+    },
+    {
+     "name": "Greg Dulcich",
+     "pos": "TE",
+     "pick": 80,
+     "odds": 0.348,
+     "hit": 0,
+     "best_rank": 18
+    },
+    {
+     "name": "Rachaad White",
+     "pos": "RB",
+     "pick": 91,
+     "odds": 0.317,
+     "hit": 1,
+     "best_rank": 14
+    },
+    {
+     "name": "Brian Robinson Jr.",
+     "pos": "RB",
+     "pick": 98,
+     "odds": 0.266,
+     "hit": 1,
+     "best_rank": 21
+    }
+   ],
+   "disagreements": [
+    {
+     "name": "Jake Ferguson",
+     "pos": "TE",
+     "pick": 129,
+     "model_rank": 17,
+     "market_rank": 116,
+     "hit": 1,
+     "best_rank": 9
+    },
+    {
+     "name": "David Bell",
+     "pos": "WR",
+     "pick": 99,
+     "model_rank": 47,
+     "market_rank": -52,
+     "hit": 0,
+     "best_rank": 85
+    },
+    {
+     "name": "Ty Chandler",
+     "pos": "RB",
+     "pick": 169,
+     "model_rank": 15,
+     "market_rank": 114,
+     "hit": 0,
+     "best_rank": 49
+    },
+    {
+     "name": "Khalil Shakir",
+     "pos": "WR",
+     "pick": 148,
+     "model_rank": 56,
+     "market_rank": -43,
+     "hit": 0,
+     "best_rank": 41
+    },
+    {
+     "name": "Greg Dulcich",
+     "pos": "TE",
+     "pick": 80,
+     "model_rank": 10,
+     "market_rank": 109,
+     "hit": 0,
+     "best_rank": 18
+    },
+    {
+     "name": "Jalen Tolbert",
+     "pos": "WR",
+     "pick": 88,
+     "model_rank": 45,
+     "market_rank": -54,
+     "hit": 0,
+     "best_rank": 55
+    },
+    {
+     "name": "Skyy Moore",
+     "pos": "WR",
+     "pick": 54,
+     "model_rank": 28,
+     "market_rank": -71,
+     "hit": 0,
+     "best_rank": 108
+    },
+    {
+     "name": "Desmond Ridder",
+     "pos": "QB",
+     "pick": 74,
+     "model_rank": 43,
+     "market_rank": -56,
+     "hit": 0,
+     "best_rank": 26
+    }
+   ]
+  },
+  "2023": {
+   "holdout": true,
+   "market_timing": "post",
+   "auc": {
+    "v2": 0.833,
+    "draft_slot": 0.845,
+    "market": 0.882,
+    "v2+market": 0.866
+   },
+   "hits": 16,
+   "players": 77,
+   "model_top12": [
+    {
+     "name": "Bijan Robinson",
+     "pos": "RB",
+     "pick": 8,
+     "odds": 0.932,
+     "hit": 1,
+     "best_rank": 3
+    },
+    {
+     "name": "Jahmyr Gibbs",
+     "pos": "RB",
+     "pick": 12,
+     "odds": 0.903,
+     "hit": 1,
+     "best_rank": 2
+    },
+    {
+     "name": "Bryce Young",
+     "pos": "QB",
+     "pick": 1,
+     "odds": 0.581,
+     "hit": 0,
+     "best_rank": 24
+    },
+    {
+     "name": "Michael Mayer",
+     "pos": "TE",
+     "pick": 35,
+     "odds": 0.567,
+     "hit": 0,
+     "best_rank": 32
+    },
+    {
+     "name": "Anthony Richardson",
+     "pos": "QB",
+     "pick": 4,
+     "odds": 0.544,
+     "hit": 0,
+     "best_rank": 21
+    },
+    {
+     "name": "Zach Charbonnet",
+     "pos": "RB",
+     "pick": 52,
+     "odds": 0.514,
+     "hit": 0,
+     "best_rank": 28
+    },
+    {
+     "name": "Sam LaPorta",
+     "pos": "TE",
+     "pick": 34,
+     "odds": 0.464,
+     "hit": 1,
+     "best_rank": 1
+    },
+    {
+     "name": "Dalton Kincaid",
+     "pos": "TE",
+     "pick": 25,
+     "odds": 0.455,
+     "hit": 1,
+     "best_rank": 10
+    },
+    {
+     "name": "C.J. Stroud",
+     "pos": "QB",
+     "pick": 2,
+     "odds": 0.45,
+     "hit": 1,
+     "best_rank": 8
+    },
+    {
+     "name": "Jaxon Smith-Njigba",
+     "pos": "WR",
+     "pick": 20,
+     "odds": 0.391,
+     "hit": 1,
+     "best_rank": 2
+    },
+    {
+     "name": "Luke Musgrave",
+     "pos": "TE",
+     "pick": 42,
+     "odds": 0.386,
+     "hit": 0,
+     "best_rank": 27
+    },
+    {
+     "name": "Quentin Johnston",
+     "pos": "WR",
+     "pick": 21,
+     "odds": 0.384,
+     "hit": 1,
+     "best_rank": 16
+    }
+   ],
+   "disagreements": [
+    {
+     "name": "Brenton Strange",
+     "pos": "TE",
+     "pick": 61,
+     "model_rank": 20,
+     "market_rank": 119,
+     "hit": 0,
+     "best_rank": 18
+    },
+    {
+     "name": "Clayton Tune",
+     "pos": "QB",
+     "pick": 139,
+     "model_rank": 26,
+     "market_rank": 125,
+     "hit": 0,
+     "best_rank": null
+    },
+    {
+     "name": "Will Levis",
+     "pos": "QB",
+     "pick": 33,
+     "model_rank": 48,
+     "market_rank": -51,
+     "hit": 0,
+     "best_rank": 28
+    },
+    {
+     "name": "Josh Downs",
+     "pos": "WR",
+     "pick": 79,
+     "model_rank": 39,
+     "market_rank": -60,
+     "hit": 0,
+     "best_rank": 30
+    },
+    {
+     "name": "Luke Schoonmaker",
+     "pos": "TE",
+     "pick": 58,
+     "model_rank": 19,
+     "market_rank": 118,
+     "hit": 0,
+     "best_rank": 40
+    },
+    {
+     "name": "Sam LaPorta",
+     "pos": "TE",
+     "pick": 34,
+     "model_rank": 7,
+     "market_rank": 106,
+     "hit": 1,
+     "best_rank": 1
+    },
+    {
+     "name": "Luke Musgrave",
+     "pos": "TE",
+     "pick": 42,
+     "model_rank": 11,
+     "market_rank": 110,
+     "hit": 0,
+     "best_rank": 27
+    },
+    {
+     "name": "Zach Evans",
+     "pos": "RB",
+     "pick": 215,
+     "model_rank": 45,
+     "market_rank": -54,
+     "hit": 0,
+     "best_rank": null
+    }
+   ]
+  },
+  "2024": {
+   "holdout": true,
+   "market_timing": "post",
+   "auc": {
+    "v2": 0.931,
+    "draft_slot": 0.911,
+    "market": 0.909,
+    "v2+market": 0.931
+   },
+   "hits": 11,
+   "players": 74,
+   "model_top12": [
+    {
+     "name": "Jayden Daniels",
+     "pos": "QB",
+     "pick": 2,
+     "odds": 0.782,
+     "hit": 1,
+     "best_rank": 6
+    },
+    {
+     "name": "Marvin Harrison Jr.",
+     "pos": "WR",
+     "pick": 4,
+     "odds": 0.7,
+     "hit": 0,
+     "best_rank": 36
+    },
+    {
+     "name": "Malik Nabers",
+     "pos": "WR",
+     "pick": 6,
+     "odds": 0.7,
+     "hit": 1,
+     "best_rank": 7
+    },
+    {
+     "name": "Rome Odunze",
+     "pos": "WR",
+     "pick": 9,
+     "odds": 0.604,
+     "hit": 1,
+     "best_rank": 24
+    },
+    {
+     "name": "Caleb Williams",
+     "pos": "QB",
+     "pick": 1,
+     "odds": 0.557,
+     "hit": 1,
+     "best_rank": 6
+    },
+    {
+     "name": "Drake Maye",
+     "pos": "QB",
+     "pick": 3,
+     "odds": 0.532,
+     "hit": 1,
+     "best_rank": 2
+    },
+    {
+     "name": "Jonathon Brooks",
+     "pos": "RB",
+     "pick": 46,
+     "odds": 0.482,
+     "hit": 0,
+     "best_rank": null
+    },
+    {
+     "name": "Trey Benson",
+     "pos": "RB",
+     "pick": 66,
+     "odds": 0.377,
+     "hit": 0,
+     "best_rank": 62
+    },
+    {
+     "name": "Brock Bowers",
+     "pos": "TE",
+     "pick": 13,
+     "odds": 0.371,
+     "hit": 1,
+     "best_rank": 1
+    },
+    {
+     "name": "Brian Thomas Jr.",
+     "pos": "WR",
+     "pick": 23,
+     "odds": 0.364,
+     "hit": 1,
+     "best_rank": 11
+    },
+    {
+     "name": "Ben Sinnott",
+     "pos": "TE",
+     "pick": 53,
+     "odds": 0.351,
+     "hit": 0,
+     "best_rank": 58
+    },
+    {
+     "name": "Xavier Worthy",
+     "pos": "WR",
+     "pick": 28,
+     "odds": 0.318,
+     "hit": 0,
+     "best_rank": 36
+    }
+   ],
+   "disagreements": [
+    {
+     "name": "Troy Franklin",
+     "pos": "WR",
+     "pick": 102,
+     "model_rank": 45,
+     "market_rank": -54,
+     "hit": 0,
+     "best_rank": 41
+    },
+    {
+     "name": "Javon Baker",
+     "pos": "WR",
+     "pick": 110,
+     "model_rank": 47,
+     "market_rank": -52,
+     "hit": 0,
+     "best_rank": null
+    },
+    {
+     "name": "Ben Sinnott",
+     "pos": "TE",
+     "pick": 53,
+     "model_rank": 11,
+     "market_rank": 110,
+     "hit": 0,
+     "best_rank": 58
+    },
+    {
+     "name": "Roman Wilson",
+     "pos": "WR",
+     "pick": 84,
+     "model_rank": 38,
+     "market_rank": -61,
+     "hit": 0,
+     "best_rank": 95
+    },
+    {
+     "name": "Jermaine Burton",
+     "pos": "WR",
+     "pick": 80,
+     "model_rank": 37,
+     "market_rank": -62,
+     "hit": 0,
+     "best_rank": 132
+    },
+    {
+     "name": "Adonai Mitchell",
+     "pos": "WR",
+     "pick": 52,
+     "model_rank": 26,
+     "market_rank": -73,
+     "hit": 0,
+     "best_rank": 35
+    },
+    {
+     "name": "Will Shipley",
+     "pos": "RB",
+     "pick": 127,
+     "model_rank": 25,
+     "market_rank": 124,
+     "hit": 0,
+     "best_rank": 84
+    },
+    {
+     "name": "Isaac Guerendo",
+     "pos": "RB",
+     "pick": 129,
+     "model_rank": 27,
+     "market_rank": 126,
+     "hit": 0,
+     "best_rank": 49
+    }
+   ]
+  },
+  "2025": {
+   "holdout": true,
+   "market_timing": "post",
+   "auc": {
+    "v2": 0.91,
+    "draft_slot": 0.852,
+    "market": 0.908,
+    "v2+market": 0.914
+   },
+   "hits": 12,
+   "players": 82,
+   "model_top12": [
+    {
+     "name": "Ashton Jeanty",
+     "pos": "RB",
+     "pick": 6,
+     "odds": 0.907,
+     "hit": 1,
+     "best_rank": 14
+    },
+    {
+     "name": "Omarion Hampton",
+     "pos": "RB",
+     "pick": 22,
+     "odds": 0.81,
+     "hit": 1,
+     "best_rank": 15
+    },
+    {
+     "name": "Tetairoa McMillan",
+     "pos": "WR",
+     "pick": 8,
+     "odds": 0.65,
+     "hit": 1,
+     "best_rank": 14
+    },
+    {
+     "name": "TreVeyon Henderson",
+     "pos": "RB",
+     "pick": 38,
+     "odds": 0.633,
+     "hit": 1,
+     "best_rank": 24
+    },
+    {
+     "name": "Quinshon Judkins",
+     "pos": "RB",
+     "pick": 36,
+     "odds": 0.593,
+     "hit": 1,
+     "best_rank": 23
+    },
+    {
+     "name": "Cam Ward",
+     "pos": "QB",
+     "pick": 1,
+     "odds": 0.572,
+     "hit": 0,
+     "best_rank": 17
+    },
+    {
+     "name": "RJ Harvey",
+     "pos": "RB",
+     "pick": 60,
+     "odds": 0.51,
+     "hit": 0,
+     "best_rank": 27
+    },
+    {
+     "name": "Colston Loveland",
+     "pos": "TE",
+     "pick": 10,
+     "odds": 0.509,
+     "hit": 0,
+     "best_rank": 15
+    },
+    {
+     "name": "Emeka Egbuka",
+     "pos": "WR",
+     "pick": 19,
+     "odds": 0.413,
+     "hit": 0,
+     "best_rank": 29
+    },
+    {
+     "name": "Matthew Golden",
+     "pos": "WR",
+     "pick": 23,
+     "odds": 0.367,
+     "hit": 1,
+     "best_rank": 9
+    },
+    {
+     "name": "Tyler Warren",
+     "pos": "TE",
+     "pick": 14,
+     "odds": 0.366,
+     "hit": 1,
+     "best_rank": 11
+    },
+    {
+     "name": "Kaleb Johnson",
+     "pos": "RB",
+     "pick": 83,
+     "odds": 0.363,
+     "hit": 0,
+     "best_rank": 48
+    }
+   ],
+   "disagreements": [
+    {
+     "name": "Elic Ayomanor",
+     "pos": "WR",
+     "pick": 136,
+     "model_rank": 59,
+     "market_rank": -40,
+     "hit": 0,
+     "best_rank": 62
+    },
+    {
+     "name": "Jalen Royals",
+     "pos": "WR",
+     "pick": 133,
+     "model_rank": 57,
+     "market_rank": -42,
+     "hit": 0,
+     "best_rank": 101
+    },
+    {
+     "name": "Woody Marks",
+     "pos": "RB",
+     "pick": 116,
+     "model_rank": 17,
+     "market_rank": 116,
+     "hit": 0,
+     "best_rank": 29
+    },
+    {
+     "name": "Jaylin Noel",
+     "pos": "WR",
+     "pick": 79,
+     "model_rank": 39,
+     "market_rank": -60,
+     "hit": 0,
+     "best_rank": 110
+    },
+    {
+     "name": "Terrance Ferguson",
+     "pos": "TE",
+     "pick": 46,
+     "model_rank": 14,
+     "market_rank": 113,
+     "hit": 0,
+     "best_rank": 41
+    },
+    {
+     "name": "Jarquez Hunter",
+     "pos": "RB",
+     "pick": 117,
+     "model_rank": 19,
+     "market_rank": 118,
+     "hit": 0,
+     "best_rank": null
+    },
+    {
+     "name": "Trevor Etienne",
+     "pos": "RB",
+     "pick": 114,
+     "model_rank": 22,
+     "market_rank": 121,
+     "hit": 0,
+     "best_rank": 88
+    },
+    {
+     "name": "Tre Harris",
+     "pos": "WR",
+     "pick": 55,
+     "model_rank": 27,
+     "market_rank": -72,
+     "hit": 0,
+     "best_rank": 55
+    }
+   ]
+  }
+ }
+}

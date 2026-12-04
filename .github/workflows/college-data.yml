@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/collect/cfbd.py', 'scripts/analysis/prospects.py', '.github/workflows/college-data.yml']
+    paths: ['scripts/collect/cfbd.py', 'scripts/analysis/prospects.py', 'scripts/analysis/prospect_lib.py', 'scripts/analysis/rookie_backtest.py', '.github/workflows/college-data.yml']
   schedule:
     - cron: '37 9 1 * *'
 
@@ -37,18 +37,24 @@ jobs:
             exit 1
           fi
           python3 scripts/collect/cfbd.py 2004
-      - name: Rebuild the prospect model
+      - name: Rebuild the prospect model and its 10-draft backtest
         run: |
-          pip install --quiet numpy scikit-learn
-          bash scripts/analysis/fetch_history.sh /tmp/history 2012 "$(date +%Y)"
+          pip install --quiet numpy scikit-learn scipy pandas
+          bash scripts/analysis/fetch_history.sh /tmp/history "$(date +%Y)" "$(date +%Y)"
           git clone --quiet --depth 1 https://github.com/dynastyprocess/data /tmp/dynastyprocess
-          curl -fsSL https://github.com/nflverse/nflverse-data/releases/download/combine/combine.csv -o /tmp/combine.csv
-          python3 scripts/analysis/prospects.py /tmp/history /tmp/dynastyprocess/files/db_playerids.csv data/prospects.json /tmp/combine.csv
+          mkdir -p /tmp/nflv
+          base=https://github.com/nflverse/nflverse-data/releases/download
+          curl -fsSL $base/draft_picks/draft_picks.csv -o /tmp/nflv/draft_picks.csv
+          curl -fsSL $base/players/players.csv -o /tmp/nflv/players.csv
+          curl -fsSL $base/combine/combine.csv -o /tmp/nflv/combine.csv
+          for y in $(seq 2005 "$(date +%Y)"); do curl -fsSL $base/stats_player/stats_player_reg_$y.csv -o /tmp/nflv/stats_player_reg_$y.csv || true; done
+          python3 scripts/analysis/rookie_backtest.py /tmp/nflv /tmp/dynastyprocess/files --report data/rookie-backtest.json
+          python3 scripts/analysis/prospects.py /tmp/history /tmp/dynastyprocess/files/db_playerids.csv data/prospects.json /tmp/nflv
       - name: Commit
         run: |
           git config user.name "college-data bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/college data/prospects.json
+          git add data/college data/prospects.json data/rookie-backtest.json
           if git diff --cached --quiet; then echo "No change"; exit 0; fi
           git commit -m "College data: CFBD pull"
           git pull --rebase

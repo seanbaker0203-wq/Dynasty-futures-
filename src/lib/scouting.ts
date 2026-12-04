@@ -239,6 +239,9 @@ export interface ProspectCard {
     tests: { forty?: number; vertical?: number; broad?: number; cone?: number; shuttle?: number; ht?: number; wt?: number; speed_score?: number };
   };
   comps: { name: string; year: number; pick: number; best_rank: number | null; hit: boolean }[];
+  draft_age?: number;
+  nfl_team?: string;
+  landing?: { vacated_targets: number; vacated_carries: number; team_pass_rate: number; pos_ahead: number };
 }
 
 export const inches = (h?: number) => (h ? `${Math.floor(h / 12)}'${h % 12}"` : '');

@@ -181,6 +181,15 @@ app.get('/api/rookies/prospects', (_req, res) => {
   }
   res.set('Cache-Control', 'public, max-age=3600').json(prospects);
 });
+let rookieBacktest: any = null;
+app.get('/api/rookies/backtest', (_req, res) => {
+  try {
+    rookieBacktest ||= JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'data', 'rookie-backtest.json'), 'utf8'));
+  } catch {
+    return res.status(404).json({ error: 'No backtest yet' });
+  }
+  res.set('Cache-Control', 'public, max-age=3600').json(rookieBacktest);
+});
 app.get('/api/values/classes', (_req, res) => {
   res.json(classOutlook());
 });

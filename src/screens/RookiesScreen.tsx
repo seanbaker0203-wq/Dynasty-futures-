@@ -9,15 +9,14 @@ import type { BoardPlayer } from '../types';
 import { useAccount } from '../context/AccountContext';
 import { useScoutSync, type ProspectCard } from '../lib/scouting';
 import { AthleticProfile, MyBoard, ReportBadge, ReportEditor } from '../components/Scouting';
+import { RookieAccuracy } from '../components/RookieAccuracy';
 
 type Card = ProspectCard;
 interface Metric {
   players: number;
   hits: number;
-  pre: { auc: number };
-  pre_ath?: { auc: number; college_only_same_players: number };
-  post: { auc: number };
-  capital_only: { auc: number };
+  pre: { loco_auc: number };
+  post: { loco_auc: number };
 }
 interface Prospects {
   built: string;
@@ -27,7 +26,7 @@ interface Prospects {
   rookies: Card[];
   prospects: Card[];
 }
-type Tab = 'rookies' | 'college' | 'board';
+type Tab = 'rookies' | 'college' | 'board' | 'accuracy';
 const POS = ['All', 'QB', 'RB', 'WR', 'TE'] as const;
 const TOP: Record<string, number> = { QB: 12, RB: 24, WR: 24, TE: 12 };
 const pct = (x: number) => `${Math.round(x * 100)}%`;
@@ -85,7 +84,7 @@ const Row: React.FC<{
             <div>
               <dt className="text-[11px] text-muted">{c.pos === 'QB' ? 'Became a starter at' : 'Broke out at'}</dt>
               <dd className="font-semibold">about {c.profile.breakout_age.toFixed(1)}</dd>
-              <dd className="text-[11px] text-muted">estimated from recruiting class</dd>
+              <dd className="text-[11px] text-muted">{c.model === 'post' ? 'from his birth date' : 'estimated from recruiting class'}</dd>
             </div>
             <div>
               <dt className="text-[11px] text-muted">Final season share</dt>
@@ -96,8 +95,16 @@ const Row: React.FC<{
               <dd className="font-semibold">{c.profile.yprr_proxy.toFixed(2)}</dd>
             </div>
           </dl>
+          {c.model === 'post' && c.landing && (
+            <p className="text-[13px]">
+              <span className="text-muted">Landing spot ({c.nfl_team}): </span>
+              {c.pos === 'RB' ? `${pct(c.landing.vacated_carries)} of last year's carries left` : `${pct(c.landing.vacated_targets)} of last year's targets left`}
+              {c.landing.pos_ahead ? `; the team also drafted ${c.landing.pos_ahead} ${c.pos} ahead of him` : ''}. Age {c.draft_age} as a rookie.{' '}
+              <span className="text-muted text-[12px]">Shown for context: in our tests, landing spot didn't predict three-year results.</span>
+            </p>
+          )}
           <div>
-            <p className="text-[12px] text-muted mb-1">Closest college profiles among past draft picks</p>
+            <p className="text-[12px] text-muted mb-1">{c.model === 'post' ? 'Closest past picks (college profile, size and draft slot)' : 'Closest college profiles among past draft picks'}</p>
             <ul className="space-y-1">
               {c.comps.map((m) => (
                 <li key={`${m.name}${m.year}`} className="flex justify-between gap-3">
@@ -188,18 +195,18 @@ export const RookiesScreen: React.FC = () => {
     );
 
   const cards = new Map([...data.rookies, ...data.prospects].map((c) => [c.college_id, c]));
-  const m = pos === 'All' ? null : data.metrics[pos];
   const list = tab === 'rookies' ? rookies : tab === 'college' ? college : [];
   const nextClass = data.prospects[0]?.year;
 
   return (
     <div className="space-y-5">
-      <div className="flex gap-2">
+      <div className="flex gap-2 flex-wrap">
         {(
           [
             ['rookies', 'Drafted rookies'],
             ['college', nextClass ? `${nextClass} prospects` : 'College prospects'],
             ['board', 'My board'],
+            ['accuracy', 'How accurate?'],
           ] as const
         ).map(([t, label]) => (
           <button
@@ -216,7 +223,9 @@ export const RookiesScreen: React.FC = () => {
           </button>
         ))}
       </div>
-      {tab === 'board' ? (
+      {tab === 'accuracy' ? (
+        <RookieAccuracy />
+      ) : tab === 'board' ? (
         <MyBoard cards={cards} />
       ) : (
         <>
@@ -236,16 +245,10 @@ export const RookiesScreen: React.FC = () => {
 
       <p className="text-[13px] text-muted">
         {tab === 'rookies'
-          ? 'The last two rookie classes, ranked by our hit odds and Futures Value together. '
-          : `College players who could enter the ${nextClass} draft, ranked by college production alone. Each number is the chance he becomes a fantasy starter if he's drafted; most won't be. `}
+          ? 'The last two rookie classes, ranked by our hit odds and the market (Futures Value) together: in ten years of backtesting, model plus market edged out expert rankings. '
+          : `College players who could enter the ${nextClass} draft, ranked by college production alone. That's a rough guide: before the draft, real scouting ranks prospects much better than stats do, so pair it with your own reports. Each number is the chance he becomes a fantasy starter if he's drafted; most won't be. `}
         A hit is a top-{pos === 'All' ? '24 RB/WR or top-12 QB/TE' : `${TOP[pos]} ${pos}`} points-per-game season in his first three years. Learned from the {data.training_classes} draft
-        classes.
-        {m
-          ? ` In testing on classes it hadn't seen, it ranked a ${pos} hit above a miss ${pct(tab === 'rookies' ? m.post.auc : m.pre.auc)} of the time${tab === 'rookies' ? ` (draft slot alone: ${pct(m.capital_only.auc)})` : ''}.`
-          : ''}{' '}
-        {tab === 'college' && m?.pre_ath
-          ? ` Once he's tested at the combine, athleticism counts too (${pct(m.pre_ath.auc)} on tested players, vs ${pct(m.pre_ath.college_only_same_players)} on college stats alone).`
-          : ''}{' '}
+        classes; see "How accurate?" for how it did on the last ten drafts.{' '}
         Open any player to see his athletic profile and write your own scouting report.
       </p>
 
