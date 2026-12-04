@@ -217,8 +217,8 @@ before charging.
 ### Decided / next
 - **No weekly team email in season** (managers check the app several times a week). Later: an off-season digest,
   monthly or twice a month, going weekly around the NFL draft and training camp.
-- **Rookie report** — first version built 4 Dec 2026 (see below). Still to do before the 2027 draft (late April):
-  landing-spot updates after the draft, athleticism (combine) data, and syncing scouting notes to accounts.
+- **Rookie report** — built 4 Dec 2026 with athleticism and account-synced scouting reports (see below). Still to do
+  before the 2027 draft (late April): landing-spot updates after the draft.
 - Public value-chart and market-report pages (search traffic); draft assistant before August.
 
 ## Contention tools, targeted trades, league history — 11 to 18 Nov 2026
@@ -275,8 +275,7 @@ before charging.
   college production mostly helps before the draft and with late-round sleepers.
 - **Values → Rookies:** drafted rookies (last two classes) ranked by hit odds and Futures Value together, with rookie ADP,
   league owner, rookies who already had a starter season marked "Hit", and the three closest past college profiles;
-  next-class college prospects ranked within position ("odds if drafted"). Your own 1–5 grade and notes per player
-  (this browser for now).
+  next-class college prospects ranked within position ("odds if drafted").
 - **Gaps:** prospects board can't know who will declare; ages are estimated.
 
 ### Athleticism and scouting reports — 4 Dec 2026
