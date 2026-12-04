@@ -36,7 +36,7 @@ jobs:
             echo "::error::CFBD_API_KEY isn't available to this job. Add it as a repository secret, or as a secret of the environment named here."
             exit 1
           fi
-          python3 scripts/collect/cfbd.py 2008
+          python3 scripts/collect/cfbd.py 2004
       - name: Rebuild the prospect model
         run: |
           pip install --quiet numpy scikit-learn

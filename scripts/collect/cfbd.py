@@ -9,7 +9,7 @@ Bulk pulls stored in data/college/, so the app never calls CFBD per user.
   refreshed each run. About 120 calls for a full first run; a handful a month after.
 
 Run by .github/workflows/college-data.yml (repository secret CFBD_API_KEY).
-Usage: CFBD_API_KEY=... python3 scripts/collect/cfbd.py [first_year=2008]
+Usage: CFBD_API_KEY=... python3 scripts/collect/cfbd.py [first_year=2004]
 """
 import datetime, gzip, json, os, sys, time, urllib.request, urllib.error
 
@@ -19,7 +19,7 @@ if not KEY:
 BASE = 'https://api.collegefootballdata.com'
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', 'data', 'college')
 os.makedirs(OUT, exist_ok=True)
-first = int(sys.argv[1]) if len(sys.argv) > 1 else 2008
+first = int(sys.argv[1]) if len(sys.argv) > 1 else 2004
 today = datetime.date.today()
 current = today.year if today.month >= 8 else today.year - 1  # college season year
 calls = 0
