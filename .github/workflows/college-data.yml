@@ -42,7 +42,8 @@ jobs:
           pip install --quiet numpy scikit-learn
           bash scripts/analysis/fetch_history.sh /tmp/history 2012 "$(date +%Y)"
           git clone --quiet --depth 1 https://github.com/dynastyprocess/data /tmp/dynastyprocess
-          python3 scripts/analysis/prospects.py /tmp/history /tmp/dynastyprocess/files/db_playerids.csv data/prospects.json
+          curl -fsSL https://github.com/nflverse/nflverse-data/releases/download/combine/combine.csv -o /tmp/combine.csv
+          python3 scripts/analysis/prospects.py /tmp/history /tmp/dynastyprocess/files/db_playerids.csv data/prospects.json /tmp/combine.csv
       - name: Commit
         run: |
           git config user.name "college-data bot"

@@ -6,38 +6,16 @@ import { fmt } from '../lib/leagueStats';
 import { track } from '../lib/track';
 import { useOwnership } from './ValuesScreen';
 import type { BoardPlayer } from '../types';
+import { useAccount } from '../context/AccountContext';
+import { useScoutSync, type ProspectCard } from '../lib/scouting';
+import { AthleticProfile, MyBoard, ReportBadge, ReportEditor } from '../components/Scouting';
 
-interface Comp {
-  name: string;
-  year: number;
-  pick: number;
-  best_rank: number | null;
-  hit: boolean;
-}
-interface Card {
-  name: string;
-  pos: 'QB' | 'RB' | 'WR' | 'TE';
-  team: string;
-  conf: string;
-  seasons: number;
-  last_season: number;
-  stars: number;
-  pick?: number;
-  round?: number;
-  year: number;
-  sleeper_id?: string | null;
-  college_id: string;
-  best_rank?: number | null;
-  model_odds?: number;
-  hit_odds: number;
-  model: 'pre' | 'post';
-  profile: { dominator: number; breakout_age: number; final_share: number; yprr_proxy: number; rush_share: number };
-  comps: Comp[];
-}
+type Card = ProspectCard;
 interface Metric {
   players: number;
   hits: number;
   pre: { auc: number };
+  pre_ath?: { auc: number; college_only_same_players: number };
   post: { auc: number };
   capital_only: { auc: number };
 }
@@ -49,61 +27,10 @@ interface Prospects {
   rookies: Card[];
   prospects: Card[];
 }
-type Tab = 'rookies' | 'college';
+type Tab = 'rookies' | 'college' | 'board';
 const POS = ['All', 'QB', 'RB', 'WR', 'TE'] as const;
 const TOP: Record<string, number> = { QB: 12, RB: 24, WR: 24, TE: 12 };
 const pct = (x: number) => `${Math.round(x * 100)}%`;
-
-// Your own scouting notes, kept in this browser.
-const noteKey = (id: string) => `df:scout:${id}`;
-const readNote = (id: string): { grade: number; text: string } => {
-  try {
-    return JSON.parse(localStorage.getItem(noteKey(id)) || 'null') || { grade: 0, text: '' };
-  } catch {
-    return { grade: 0, text: '' };
-  }
-};
-
-const Notes: React.FC<{ id: string; onChange: () => void }> = ({ id, onChange }) => {
-  const [n, setN] = useState(() => readNote(id));
-  const save = (next: typeof n) => {
-    setN(next);
-    try {
-      if (!next.grade && !next.text.trim()) localStorage.removeItem(noteKey(id));
-      else localStorage.setItem(noteKey(id), JSON.stringify(next));
-    } catch {
-      /* storage off: notes last for this visit */
-    }
-    onChange();
-  };
-  return (
-    <div className="space-y-2">
-      <div className="flex items-center gap-2 text-[13px]">
-        <span className="text-muted">Your grade</span>
-        {[1, 2, 3, 4, 5].map((g) => (
-          <button
-            key={g}
-            type="button"
-            onClick={() => save({ ...n, grade: n.grade === g ? 0 : g })}
-            aria-pressed={n.grade === g}
-            className={`w-7 h-7 rounded-full border text-[12px] font-semibold ${n.grade >= g ? 'bg-gold text-paper border-gold' : 'border-line text-muted'}`}
-          >
-            {g}
-          </button>
-        ))}
-      </div>
-      <textarea
-        value={n.text}
-        onChange={(e) => setN({ ...n, text: e.target.value })}
-        onBlur={() => save(n)}
-        rows={3}
-        placeholder="Your notes: film, fit, landing spot…"
-        className="w-full rounded-lg border border-line bg-paper p-2 text-[14px]"
-      />
-      <p className="text-[11px] text-muted">Saved in this browser.</p>
-    </div>
-  );
-};
 
 const Row: React.FC<{
   c: Card;
@@ -112,10 +39,8 @@ const Row: React.FC<{
   adp?: number;
   owner?: string;
   mine?: boolean;
-  onNote: () => void;
-}> = ({ c, rank, board, adp, owner, mine, onNote }) => {
+}> = ({ c, rank, board, adp, owner, mine }) => {
   const [open, setOpen] = useState(false);
-  const note = readNote(c.college_id);
   const shareLabel = c.pos === 'RB' ? 'of team scrimmage yards' : c.pos === 'QB' ? 'of team passing yards' : 'of team receiving yards and TDs';
   return (
     <li className={mine ? 'bg-ink-soft -mx-4 px-4 sm:mx-0 sm:px-3 sm:rounded-lg' : 'sm:px-3'}>
@@ -132,7 +57,7 @@ const Row: React.FC<{
         <span className="flex-1 min-w-0">
           <span className="block font-semibold truncate">
             {c.name}
-            {note.grade ? <span className="ml-2 text-[11px] text-gold">★{note.grade}</span> : null}
+            <ReportBadge id={c.college_id} />
           </span>
           <span className="block text-[12px] text-muted truncate">
             {c.pos} · {c.model === 'post' ? `${board?.team ?? c.team} · ${c.year} pick ${c.pick}` : `${c.team} · ${c.seasons} seasons · ${c.stars ? `${c.stars}★ recruit` : 'unranked recruit'}`}
@@ -145,7 +70,7 @@ const Row: React.FC<{
         </span>
         <span className="text-right shrink-0">
           <span className="block display text-[20px] text-ink">{c.hit_odds >= 1 ? 'Hit' : pct(c.hit_odds)}</span>
-          <span className="block text-[11px] text-muted">{board ? `value ${fmt(board.value)}` : c.model === 'pre' ? 'if drafted' : 'hit odds'}</span>
+          <span className="block text-[11px] text-muted">{board ? `value ${fmt(board.value)}` : c.model === 'post' ? 'hit odds' : 'if drafted'}</span>
         </span>
         <ChevronDown className={`w-4 h-4 text-muted shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden />
       </button>
@@ -186,7 +111,11 @@ const Row: React.FC<{
               ))}
             </ul>
           </div>
-          <Notes id={c.college_id} onChange={onNote} />
+          <div>
+            <p className="text-[12px] text-muted mb-1">Athleticism</p>
+            <AthleticProfile c={c} />
+          </div>
+          <ReportEditor c={c} />
         </div>
       )}
     </li>
@@ -203,7 +132,8 @@ export const RookiesScreen: React.FC = () => {
   const [tab, setTab] = useState<Tab>('rookies');
   const [pos, setPos] = useState<(typeof POS)[number]>('All');
   const [adp, setAdp] = useState<Map<string, number>>(new Map());
-  const [, bump] = useState(0);
+  const { client, session } = useAccount();
+  useScoutSync(client, session?.user.id);
 
   useEffect(() => {
     fetch('/api/rookies/prospects')
@@ -257,8 +187,9 @@ export const RookiesScreen: React.FC = () => {
       </p>
     );
 
+  const cards = new Map([...data.rookies, ...data.prospects].map((c) => [c.college_id, c]));
   const m = pos === 'All' ? null : data.metrics[pos];
-  const list = tab === 'rookies' ? rookies : college;
+  const list = tab === 'rookies' ? rookies : tab === 'college' ? college : [];
   const nextClass = data.prospects[0]?.year;
 
   return (
@@ -268,6 +199,7 @@ export const RookiesScreen: React.FC = () => {
           [
             ['rookies', 'Drafted rookies'],
             ['college', nextClass ? `${nextClass} prospects` : 'College prospects'],
+            ['board', 'My board'],
           ] as const
         ).map(([t, label]) => (
           <button
@@ -284,6 +216,10 @@ export const RookiesScreen: React.FC = () => {
           </button>
         ))}
       </div>
+      {tab === 'board' ? (
+        <MyBoard cards={cards} />
+      ) : (
+        <>
       <div className="flex gap-2 flex-wrap">
         {POS.map((p) => (
           <button
@@ -307,7 +243,10 @@ export const RookiesScreen: React.FC = () => {
         {m
           ? ` In testing on classes it hadn't seen, it ranked a ${pos} hit above a miss ${pct(tab === 'rookies' ? m.post.auc : m.pre.auc)} of the time${tab === 'rookies' ? ` (draft slot alone: ${pct(m.capital_only.auc)})` : ''}.`
           : ''}{' '}
-        No combine or film yet: add your own grade and notes on any player.
+        {tab === 'college' && m?.pre_ath
+          ? ` Once he's tested at the combine, athleticism counts too (${pct(m.pre_ath.auc)} on tested players, vs ${pct(m.pre_ath.college_only_same_players)} on college stats alone).`
+          : ''}{' '}
+        Open any player to see his athletic profile and write your own scouting report.
       </p>
 
       {list.length === 0 ? (
@@ -326,13 +265,16 @@ export const RookiesScreen: React.FC = () => {
                 adp={c.sleeper_id ? adp.get(c.sleeper_id) : undefined}
                 owner={own?.name}
                 mine={!!own && own.id === me}
-                onNote={() => bump((x) => x + 1)}
               />
             );
           })}
         </ol>
       )}
-      <p className="text-[11px] text-muted">College data: CollegeFootballData.com. Updated {data.built}.</p>
+        </>
+      )}
+      <p className="text-[11px] text-muted">
+        College data provided by CollegeFootballData.com; combine measurements from Pro Football Reference via nflverse. Updated {data.built}.
+      </p>
     </div>
   );
 };

@@ -202,3 +202,27 @@ do $$ begin
     create policy "insert feedback" on public.feedback for insert to anon, authenticated with check (true);
   end if;
 end $$;
+
+-- ---------- Scouting reports (Values -> Rookies) ----------
+-- Your own grades and notes on rookies and college prospects. Private: only you can read or change your reports.
+create table if not exists public.scout_reports (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  player_key text not null,          -- CollegeFootballData player id
+  name text not null,
+  pos text not null,
+  class_year int,
+  grades jsonb not null default '{}', -- trait -> 1..5
+  trait_notes jsonb not null default '{}',
+  overall numeric,
+  tier text,
+  notes text,
+  games text,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, player_key)
+);
+alter table public.scout_reports enable row level security;
+do $$ begin
+  if not exists (select 1 from pg_policies where policyname = 'own scout_reports') then
+    create policy "own scout_reports" on public.scout_reports for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  end if;
+end $$;

@@ -277,4 +277,21 @@ before charging.
   league owner, rookies who already had a starter season marked "Hit", and the three closest past college profiles;
   next-class college prospects ranked within position ("odds if drafted"). Your own 1–5 grade and notes per player
   (this browser for now).
-- **Gaps:** no combine/athleticism; prospects board can't know who will declare; ages are estimated.
+- **Gaps:** prospects board can't know who will declare; ages are estimated.
+
+### Athleticism and scouting reports — 4 Dec 2026
+- **Combine data** (nflverse, from Pro Football Reference; 2000 to 2026). Athletic scores out of 10 against every
+  tester at the position since 2000: size-adjusted speed (speed score), burst (vertical, broad), agility (3-cone,
+  shuttle), and their average. Shown on every rookie and prospect.
+- **Measured effect:** athleticism improves the pre-draft odds for QB (.655 → .69 on tested players), RB (.647 → .67) and
+  TE (.752 → .784); nothing for WR; no gain once draft slot is known (teams already price it in). Players who skip
+  the combine hit less often at RB (18% vs 29%) and TE (7% vs 16%). Prospects switch to the athletic model once
+  their combine results are in (late February).
+- **Scouting reports** (any rookie or prospect): tier (Elite, Starter, Flex, Stash, Pass), six 1–5 trait grades per
+  position with notes, overall (average or your own), film watched, summary. Saved to the account (Supabase
+  `scout_reports`, owner-only) or this browser when signed out; first-version notes migrate automatically.
+- **My board:** your graded players by class and tier, flagged where you're well above or below the model.
+  **Print portfolio:** a summary board, then one page per player (grades, notes, model, college and athletic
+  profile, comps); print or save as PDF.
+- Next: share a portfolio (read-only link), import film notes, and a separate scouting product for teams (see
+  user-feedback / video-grading idea).

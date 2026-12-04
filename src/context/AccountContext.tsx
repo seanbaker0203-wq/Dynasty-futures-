@@ -80,6 +80,8 @@ interface AccountContextType {
   toggleWatch: (item: Omit<WatchItem, 'added_at'>) => Promise<void>;
   storage: 'cloud' | 'device';
   error: string | null;
+  /** For features that keep their own tables (scouting reports) */
+  client: SupabaseClient | null;
 }
 
 const AccountContext = createContext<AccountContextType | undefined>(undefined);
@@ -275,6 +277,7 @@ export const AccountProvider: React.FC<{ children: React.ReactNode }> = ({ child
         toggleWatch,
         storage: userId ? 'cloud' : 'device',
         error,
+        client: sb,
       }}
     >
       {children}

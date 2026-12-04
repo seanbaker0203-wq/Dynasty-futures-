@@ -142,3 +142,19 @@
     background: var(--card);
   }
 }
+
+/* Scouting portfolio: only the portfolio prints; it's hidden on screen. */
+.print-root {
+  display: none;
+}
+@media print {
+  body > :not(.print-root) {
+    display: none !important;
+  }
+  .print-root {
+    display: block;
+  }
+  .print-root section {
+    break-inside: avoid-page;
+  }
+}
