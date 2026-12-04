@@ -4,6 +4,14 @@ import { Printer } from 'lucide-react';
 import { useAccount } from '../context/AccountContext';
 import { track } from '../lib/track';
 import {
+  COUNTS,
+  FIXES,
+  ROLES,
+  ROLE_TYPES,
+  completeness,
+  peakScore,
+  type Fix,
+  type ScoutDetails,
   RUBRIC,
   TIERS,
   averageGrade,
@@ -66,12 +74,102 @@ export const AthleticProfile: React.FC<{ c: ProspectCard }> = ({ c }) => {
   );
 };
 
+const ChipRow: React.FC<{ label: string; options: string[]; value: string | null; onPick: (v: string | null) => void }> = ({ label, options, value, onPick }) => (
+  <div className="flex gap-2 flex-wrap items-center" role="group" aria-label={label}>
+    <span className="text-[12px] text-muted w-16">{label}</span>
+    {options.map((o) => (
+      <button
+        key={o}
+        type="button"
+        aria-pressed={value === o}
+        onClick={() => onPick(value === o ? null : o)}
+        className={`px-2.5 py-0.5 rounded-full text-[12px] border ${value === o ? 'bg-ink text-paper border-ink' : 'border-line text-muted'}`}
+      >
+        {o}
+      </button>
+    ))}
+  </div>
+);
+
+const Weaknesses: React.FC<{ list: { text: string; fix: Fix }[]; onChange: (w: { text: string; fix: Fix }[], save: boolean) => void }> = ({ list, onChange }) => (
+  <div>
+    <p className="text-[14px] font-semibold">Weaknesses</p>
+    <p className="text-[11px] text-muted mb-1">Tag each by how fixable it is: easy fixes are upside, physical limits are not.</p>
+    <ul className="space-y-1.5">
+      {list.map((w, i) => (
+        <li key={i} className="flex gap-2 items-center">
+          <input
+            value={w.text}
+            onChange={(e) => onChange(list.map((x, j) => (j === i ? { ...x, text: e.target.value } : x)), false)}
+            onBlur={() => onChange(list, true)}
+            placeholder="e.g. rounds off out-breaking routes"
+            className="flex-1 min-w-0 rounded-lg border border-line bg-paper p-1.5 text-[13px]"
+          />
+          <select
+            value={w.fix}
+            onChange={(e) => onChange(list.map((x, j) => (j === i ? { ...x, fix: e.target.value as Fix } : x)), true)}
+            aria-label="How fixable"
+            className="rounded-lg border border-line bg-paper px-1.5 py-1 text-[12px]"
+          >
+            {FIXES.map((f) => (
+              <option key={f.key} value={f.key} title={f.hint}>
+                {f.label}
+              </option>
+            ))}
+          </select>
+          <button type="button" aria-label="Remove" onClick={() => onChange(list.filter((_, j) => j !== i), true)} className="text-muted text-[13px] px-1">
+            ×
+          </button>
+        </li>
+      ))}
+    </ul>
+    <button type="button" onClick={() => onChange([...list, { text: '', fix: 'coachable' }], false)} className="mt-1 text-[12px] text-muted underline">
+      Add a weakness
+    </button>
+  </div>
+);
+
+const Counts: React.FC<{ pos: ProspectCard['pos']; counts: Record<string, number>; onChange: (k: string, v: number) => void; onDone: () => void }> = ({ pos, counts, onChange, onDone }) => {
+  const spec = COUNTS[pos];
+  const base = counts[spec.base.key] || 0;
+  return (
+    <div>
+      <p className="text-[14px] font-semibold">Charted from film</p>
+      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-1">
+        {[spec.base, ...spec.items].map((it) => (
+          <label key={it.key} className="text-[11px] text-muted">
+            {it.label}
+            <input
+              type="number"
+              min={0}
+              inputMode="numeric"
+              value={counts[it.key] ?? ''}
+              onChange={(e) => onChange(it.key, Math.max(0, Number(e.target.value) || 0))}
+              onBlur={onDone}
+              className="mt-0.5 w-full rounded-lg border border-line bg-paper p-1.5 text-[13px] text-ink"
+            />
+            {it.key !== spec.base.key && base > 0 && counts[it.key] != null && (
+              <span className="block text-[11px]">
+                {it.key === 'after_contact'
+                  ? `${(counts[it.key] / base).toFixed(1)} per touch`
+                  : it.key === 'contested_won' && counts.contested
+                    ? `${Math.round((counts[it.key] / counts.contested) * 100)}% won`
+                    : `${Math.round((counts[it.key] / base) * 100)}% of ${spec.base.label.split(' ')[0].toLowerCase()}`}
+              </span>
+            )}
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+};
+
 /** Your scouting report on one player: tier, 1-5 trait grades with notes, film watched, overall, notes. */
 export const ReportEditor: React.FC<{ c: ProspectCard }> = ({ c }) => {
   const { reports, status } = useScoutReports();
   const { session } = useAccount();
   const saved = reports[c.college_id];
-  const [r, setR] = useState<ScoutReport>(() => ({ ...blankReport(c), ...(saved || {}), name: c.name, pos: c.pos, class_year: c.year }));
+  const [r, setR] = useState<ScoutReport>(() => ({ ...blankReport(c), ...(saved || {}), details: saved?.details || {}, name: c.name, pos: c.pos, class_year: c.year }));
   const [openNote, setOpenNote] = useState<string | null>(null);
   useEffect(() => {
     if (saved && saved.updated_at > r.updated_at) setR({ ...saved, name: c.name, pos: c.pos, class_year: c.year });
@@ -82,6 +180,7 @@ export const ReportEditor: React.FC<{ c: ProspectCard }> = ({ c }) => {
     saveReport(next);
     track('scout_report_saved', { props: { pos: c.pos } });
   };
+  const setDetails = (patch: Partial<ScoutDetails>) => commit({ ...r, details: { ...(r.details || {}), ...patch } });
   const avg = averageGrade(r);
   return (
     <div className="space-y-4 border-t border-line pt-4">
@@ -104,6 +203,12 @@ export const ReportEditor: React.FC<{ c: ProspectCard }> = ({ c }) => {
             {t}
           </button>
         ))}
+        <span className="text-[11px] text-muted self-center">fantasy tier</span>
+      </div>
+
+      <div className="space-y-2">
+        <ChipRow label="NFL role" options={[...ROLES]} value={r.details?.role ?? null} onPick={(v) => setDetails({ role: v as ScoutDetails['role'] })} />
+        <ChipRow label="Type" options={ROLE_TYPES[c.pos]} value={r.details?.role_type ?? null} onPick={(v) => setDetails({ role_type: v })} />
       </div>
 
       <ul className="space-y-2">
@@ -144,6 +249,24 @@ export const ReportEditor: React.FC<{ c: ProspectCard }> = ({ c }) => {
           </li>
         ))}
       </ul>
+
+      {peakScore(r) != null && (
+        <dl className="grid grid-cols-2 gap-3 max-w-sm">
+          <div>
+            <dt className="text-[11px] text-muted">Peak skills</dt>
+            <dd className="display text-[20px] text-ink">{peakScore(r)}</dd>
+            <dd className="text-[11px] text-muted">how good his three best traits are</dd>
+          </div>
+          <div>
+            <dt className="text-[11px] text-muted">Completeness</dt>
+            <dd className="display text-[20px] text-ink">{completeness(r)}</dd>
+            <dd className="text-[11px] text-muted">share of traits at a starter level (3+)</dd>
+          </div>
+        </dl>
+      )}
+
+      <Weaknesses list={r.details?.weaknesses || []} onChange={(w, save) => (save ? setDetails({ weaknesses: w }) : setR({ ...r, details: { ...r.details, weaknesses: w } }))} />
+      <Counts pos={c.pos} counts={r.details?.counts || {}} onChange={(k, v) => setR({ ...r, details: { ...r.details, counts: { ...(r.details?.counts || {}), [k]: v } } })} onDone={() => commit(r)} />
 
       <div className="flex items-center gap-3 flex-wrap text-[14px]">
         <label htmlFor={`ov-${c.college_id}`} className="font-semibold">
@@ -292,6 +415,9 @@ export const MyBoard: React.FC<{ cards: Map<string, ProspectCard> }> = ({ cards 
                 <span className="block text-[12px] text-muted truncate">
                   {r.pos}
                   {c ? ` · ${c.model === 'post' ? `pick ${c.pick}` : c.team}` : ''}
+                  {r.details?.role ? ` · ${r.details.role}` : ''}
+                  {r.details?.role_type ? ` (${r.details.role_type})` : ''}
+                  {peakScore(r) != null ? ` · peak ${peakScore(r)}, complete ${completeness(r)}` : ''}
                   {r.games ? ` · film: ${r.games}` : ''}
                 </span>
               </span>
@@ -331,6 +457,8 @@ const Portfolio: React.FC<{ year: number; reports: ScoutReport[]; cards: Map<str
                   <th>Player</th>
                   <th>School / pick</th>
                   <th>Tier</th>
+                  <th>NFL role</th>
+                  <th>Peak</th>
                   <th>Overall</th>
                   <th>Model</th>
                   <th>Athletic</th>
@@ -345,6 +473,8 @@ const Portfolio: React.FC<{ year: number; reports: ScoutReport[]; cards: Map<str
                       <td className="font-semibold">{r.name}</td>
                       <td>{c ? (c.model === 'post' ? `pick ${c.pick}` : c.team) : ''}</td>
                       <td>{r.tier ?? ''}</td>
+                      <td>{r.details?.role ?? ''}</td>
+                      <td>{peakScore(r) ?? ''}</td>
                       <td>{overallOf(r)?.toFixed(1) ?? ''}</td>
                       <td>{c ? (c.hit_odds >= 1 ? 'hit' : pct(c.hit_odds)) : ''}</td>
                       <td>{c?.athletic?.athletic?.toFixed(1) ?? ''}</td>
@@ -366,6 +496,9 @@ const Portfolio: React.FC<{ year: number; reports: ScoutReport[]; cards: Map<str
               {r.pos}
               {c ? ` · ${c.team}${c.model === 'post' ? ` · ${c.year} pick ${c.pick}` : ` · ${c.seasons} college seasons`}` : ''} · Tier: {r.tier ?? '–'} · Overall:{' '}
               {overallOf(r)?.toFixed(1) ?? '–'}
+              {r.details?.role ? ` · NFL role: ${r.details.role}` : ''}
+              {r.details?.role_type ? ` (${r.details.role_type})` : ''}
+              {peakScore(r) != null ? ` · Peak skills ${peakScore(r)}, completeness ${completeness(r)}` : ''}
             </p>
             <table className="w-full text-[12px] border-collapse mb-3">
               <tbody>
@@ -379,6 +512,18 @@ const Portfolio: React.FC<{ year: number; reports: ScoutReport[]; cards: Map<str
               </tbody>
             </table>
             {r.games && <p className="text-[12px] mb-2"><b>Film watched:</b> {r.games}</p>}
+            {!!(r.details?.weaknesses || []).filter((w) => w.text.trim()).length && (
+              <p className="text-[12px] mb-2">
+                <b>Weaknesses:</b>{' '}
+                {(r.details?.weaknesses || []).filter((w) => w.text.trim()).map((w) => `${w.text} (${FIXES.find((f) => f.key === w.fix)?.label.toLowerCase()})`).join('; ')}.
+              </p>
+            )}
+            {!!Object.values(r.details?.counts || {}).some((v) => v > 0) && (
+              <p className="text-[12px] mb-2">
+                <b>Charted:</b>{' '}
+                {[COUNTS[r.pos].base, ...COUNTS[r.pos].items].filter((it) => r.details?.counts?.[it.key] != null).map((it) => `${it.label.toLowerCase()} ${r.details!.counts![it.key]}`).join(', ')}.
+              </p>
+            )}
             {r.notes && <p className="text-[13px] mb-3 whitespace-pre-wrap">{r.notes}</p>}
             {c && (
               <div className="text-[12px] space-y-1">

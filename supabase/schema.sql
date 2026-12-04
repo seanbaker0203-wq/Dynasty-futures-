@@ -220,6 +220,7 @@ create table if not exists public.scout_reports (
   updated_at timestamptz not null default now(),
   primary key (user_id, player_key)
 );
+alter table public.scout_reports add column if not exists details jsonb not null default '{}'; -- role, role type, weaknesses, counts
 alter table public.scout_reports enable row level security;
 do $$ begin
   if not exists (select 1 from pg_policies where policyname = 'own scout_reports') then
