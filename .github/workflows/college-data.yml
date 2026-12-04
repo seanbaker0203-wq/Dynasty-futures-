@@ -1,0 +1,48 @@
+# College data for the prospect model (CollegeFootballData.com), committed to data/college/.
+# Runs on demand, when the collector changes, and on the 1st of each month.
+# Needs the CFBD_API_KEY secret. If it's an environment secret, set ENVIRONMENT below to that environment's name.
+
+name: College data
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/collect/cfbd.py', '.github/workflows/college-data.yml']
+  schedule:
+    - cron: '37 9 1 * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: college-data
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    environment: ${{ vars.CFBD_ENVIRONMENT || 'cfbd' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pull college data
+        env:
+          CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
+        run: |
+          if [ -z "$CFBD_API_KEY" ]; then
+            echo "::error::CFBD_API_KEY isn't available to this job. Add it as a repository secret, or as a secret of the environment named here."
+            exit 1
+          fi
+          python3 scripts/collect/cfbd.py 2008
+      - name: Commit
+        run: |
+          git config user.name "college-data bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/college
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "College data: CFBD pull"
+          git pull --rebase
+          git push
