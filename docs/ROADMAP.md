@@ -294,3 +294,16 @@ before charging.
   profile, comps); print or save as PDF.
 - Next: share a portfolio (read-only link), import film notes, and a separate scouting product for teams (see
   user-feedback / video-grading idea).
+
+### Rookie model v2 and the 10-draft backtest — 4 Dec 2026 (see docs/ROOKIE_MODEL.md)
+- Walk-forward backtest of the 2016–2025 drafts (draft-day information only; 2023–2025 held out). NFL results now from
+  nflverse back to 2005, exact ages from birth dates, college data back to 2004 (usable from 2010).
+- Final exam (2023–2025): v2 .869 vs draft order .878, experts .879, **v2 + market .881**; top-24 rookies who hit per
+  class 11.0 (v2) and 11.3 (v2 + market) vs 10.3 experts, 10.0 draft order. 2019–2025 vs experts: v2 + market +0.6
+  (ahead in 78% of resamples).
+- Findings: draft slot dominates WR; rushing (QB), productive seasons + receiving (RB), early breakout + size (TE) add
+  signal; landing spot and athleticism don't predict three-year results. College-only prospect board is well below a
+  scouting board (.75 vs .83).
+- App: v2 calibrated odds, "How accurate?" page, landing spot as context, better comps (draft slot and size).
+- Next: better college receiving data (targets/routes) tested in the backtest; use scouting-report grades as features
+  once a few classes are graded; rookie ADP as the market input; longer-horizon targets.
