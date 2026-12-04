@@ -25,10 +25,10 @@ export const WaiversScreen: React.FC = () => {
   const r = evaluation?.redraft;
   const lr = leagueRequest();
   const lrKey = lr ? `${lr.platform}:${lr.league_id}:${lr.franchise_id}` : '';
-  // League-history FAAB guide (Sleeper); the general guide stays as the fallback.
+  // League-history FAAB guide (Sleeper, ESPN); the general guide stays as the fallback.
   useEffect(() => {
     setGuide(null);
-    if (!lr || lr.platform !== 'sleeper' || r?.faab_budget == null) return;
+    if (!lr || (lr.platform !== 'sleeper' && lr.platform !== 'espn') || r?.faab_budget == null) return;
     const ac = new AbortController();
     apiPost<FaabGuide | null>('/api/waivers/faab', lr, ac.signal)
       .then(setGuide)

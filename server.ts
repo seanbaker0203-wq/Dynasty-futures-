@@ -437,7 +437,7 @@ app.post(
   rateLimit('projections', { anon: 30, user: 120 }),
   asyncRoute(async (req, res) => {
     const ev = await evaluationFor(req);
-    res.json(await buildFaabGuide(ev, String(req.body?.platform || ''), String(req.body?.league_id || '')));
+    res.json(await buildFaabGuide(ev, String(req.body?.platform || ''), String(req.body?.league_id || ''), { espn_s2: req.body?.espn_s2, swid: req.body?.swid }));
   })
 );
 app.post(

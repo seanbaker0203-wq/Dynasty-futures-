@@ -11,6 +11,8 @@ import { weeklyProjections, nflState } from '../sources/weekly';
 import { playerDirectory } from '../players';
 import { scorerFor } from './scoring';
 import type { LeagueSettings, RosterEvaluationResult } from '../../src/types';
+import { valueStore } from '../values';
+import { PRO_TEAM } from '../leagues/espn';
 
 interface Claim {
   week: number;
@@ -114,12 +116,67 @@ async function sleeperClaims(leagueId: string, settings: LeagueSettings, budget:
   return { claims, remainingNow, teamName, week: state.week, season: state.season };
 }
 
-export async function buildFaabGuide(ev: RosterEvaluationResult, platform: string, leagueId: string): Promise<FaabGuide | null> {
+async function espnClaims(leagueId: string, settings: LeagueSettings, budget: number, cookies?: { espn_s2?: string; swid?: string }) {
+  const state = await nflState();
+  const base = `https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/${state.season}/segments/0/leagues/${leagueId}`;
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (cookies?.espn_s2 && cookies?.swid) headers.Cookie = `espn_s2=${cookies.espn_s2.trim()}; SWID=${cookies.swid.trim().replace(/^\{?/, '{').replace(/\}?$/, '}')}`;
+  const league = await cached(`faab-espn-${leagueId}`, 10 * 60_000, () => fetchJson<any>(`${base}?view=mTeam`, { headers, timeoutMs: 20000 }));
+  const teamName = new Map<string, string>(
+    (league?.teams || []).map((t: any) => [String(t.id), String(t.name || `${t.location ?? ''} ${t.nickname ?? ''}`).trim() || `Team ${t.id}`])
+  );
+  const remainingNow = new Map<string, number>((league?.teams || []).map((t: any) => [String(t.id), budget - (Number(t.transactionCounter?.acquisitionBudgetSpent) || 0)]));
+  const weeks = Math.max(1, Math.min(18, state.week));
+  const txs = await Promise.all(
+    Array.from({ length: weeks }, (_, i) =>
+      cached(`faab-espn-t-${leagueId}-${i + 1}`, i + 1 < weeks ? 6 * 3600_000 : 10 * 60_000, () =>
+        fetchJson<any>(`${base}?view=mTransactions2&scoringPeriodId=${i + 1}`, { headers, timeoutMs: 20000 }).then((d) => d?.transactions || [])
+      ).catch(() => [])
+    )
+  );
+  const score = scorerFor(settings);
+  const spent = new Map<string, number>();
+  const claims: Claim[] = [];
+  for (let i = 0; i < txs.length; i++) {
+    const week = i + 1;
+    const proj = await weeklyProjections(state.season, week).catch(() => null);
+    const list = (txs[i] as any[])
+      .filter((t) => t.type === 'WAIVER' && (t.status === 'EXECUTED' || String(t.status).startsWith('FAILED')))
+      .sort((a, b) => (a.processDate ?? 0) - (b.processDate ?? 0));
+    const runSpend: [string, number][] = [];
+    for (const t of list) {
+      const add = (t.items || []).find((x: any) => x.type === 'ADD');
+      if (!add) continue;
+      const espnId = Number(add.playerId);
+      const pid = espnId < 0 ? PRO_TEAM[Math.abs(espnId) - 16000] : valueStore.sleeperIdFor('espn', String(espnId));
+      if (!pid) continue;
+      const roster = String(t.teamId);
+      const bid = Number(t.bidAmount) || 0;
+      const before = budget - (spent.get(roster) || 0);
+      const d = playerDirectory.get(pid) as any;
+      const pos = espnId < 0 ? 'DEF' : String(d?.position || '');
+      const pr = proj?.get(pid);
+      const won = t.status === 'EXECUTED';
+      claims.push({ week, roster, team: teamName.get(roster) ?? `Team ${roster}`, player_id: pid, name: d?.full_name || pid, pos, bid, won, share: before > 0 ? Math.min(1, bid / before) : 0, proj: pr ? Math.round(score(pos, pr) * 10) / 10 : 0 });
+      if (won) runSpend.push([roster, bid]);
+    }
+    for (const [r, b] of runSpend) spent.set(r, (spent.get(r) || 0) + b);
+  }
+  return { claims, remainingNow, teamName, week: state.week, season: state.season };
+}
+
+export async function buildFaabGuide(
+  ev: RosterEvaluationResult,
+  platform: string,
+  leagueId: string,
+  cookies?: { espn_s2?: string; swid?: string }
+): Promise<FaabGuide | null> {
   const r = ev.redraft;
   const settings = ev.settings as LeagueSettings;
   const budget = r?.faab_budget ?? settings.faab_budget ?? null;
-  if (!r || budget == null || platform !== 'sleeper') return null;
-  const { claims, remainingNow, teamName, week, season } = await sleeperClaims(leagueId, settings, budget);
+  if (!r || budget == null || (platform !== 'sleeper' && platform !== 'espn')) return null;
+  const { claims, remainingNow, teamName, week, season } =
+    platform === 'espn' ? await espnClaims(leagueId, settings, budget, cookies) : await sleeperClaims(leagueId, settings, budget);
   const me = ev.roster.franchise_id;
   const myRemaining = remainingNow.get(me) ?? r.faab_remaining ?? budget;
   const rivals = [...remainingNow.entries()].filter(([id]) => id !== me).map(([, v]) => v);
