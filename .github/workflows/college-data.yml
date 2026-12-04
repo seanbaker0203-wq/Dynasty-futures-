@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['scripts/collect/cfbd.py', '.github/workflows/college-data.yml']
+    paths: ['scripts/collect/cfbd.py', 'scripts/analysis/prospects.py', '.github/workflows/college-data.yml']
   schedule:
     - cron: '37 9 1 * *'
 
@@ -37,11 +37,17 @@ jobs:
             exit 1
           fi
           python3 scripts/collect/cfbd.py 2008
+      - name: Rebuild the prospect model
+        run: |
+          pip install --quiet numpy scikit-learn
+          bash scripts/analysis/fetch_history.sh /tmp/history 2012 "$(date +%Y)"
+          git clone --quiet --depth 1 https://github.com/dynastyprocess/data /tmp/dynastyprocess
+          python3 scripts/analysis/prospects.py /tmp/history /tmp/dynastyprocess/files/db_playerids.csv data/prospects.json
       - name: Commit
         run: |
           git config user.name "college-data bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/college
+          git add data/college data/prospects.json
           if git diff --cached --quiet; then echo "No change"; exit 0; fi
           git commit -m "College data: CFBD pull"
           git pull --rebase

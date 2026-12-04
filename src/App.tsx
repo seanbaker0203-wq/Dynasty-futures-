@@ -51,6 +51,7 @@ import { DraftScreen } from './screens/DraftScreen';
 import { FeedbackButton } from './components/Feedback';
 import { track } from './lib/track';
 import { RebuildScreen } from './screens/RebuildScreen';
+import { RookiesScreen } from './screens/RookiesScreen';
 import { useAccount } from './context/AccountContext';
 import { ArrowLeftRight, LineChart, Link2, Shield, Trophy } from 'lucide-react';
 
@@ -59,7 +60,7 @@ type Destination = 'team' | 'league' | 'values' | 'trade' | 'connect';
 const DESTINATIONS: { id: Destination; label: string; icon: React.FC<{ className?: string }>; views: DashboardViewMode[] }[] = [
   { id: 'team', label: 'My team', icon: Shield, views: ['single', 'week', 'season', 'waivers', 'playoffs', 'lineupreport', 'rebuild', 'plan', 'optimization', 'portfolio', 'rules'] },
   { id: 'league', label: 'League', icon: Trophy, views: ['league', 'compare', 'trades', 'picks', 'freeagents', 'records', 'draft'] },
-  { id: 'values', label: 'Values', icon: LineChart, views: ['values', 'movers', 'market', 'watchlist'] },
+  { id: 'values', label: 'Values', icon: LineChart, views: ['values', 'movers', 'market', 'rookies', 'watchlist'] },
   { id: 'trade', label: 'Trade', icon: ArrowLeftRight, views: ['trade', 'ideas', 'gaps', 'mytrades'] },
   { id: 'connect', label: 'Connect', icon: Link2, views: ['ingest', 'terms', 'privacy'] },
 ];
@@ -250,7 +251,7 @@ const AppContent: React.FC = () => {
               options={[
                 { view: 'values', label: 'Rankings' },
                 { view: 'movers', label: 'Movers' },
-                ...(redraft ? [] : ([{ view: 'market', label: 'Trades' }] as const)),
+                ...(redraft ? [] : ([{ view: 'market', label: 'Trades' }, { view: 'rookies', label: 'Rookies' }] as const)),
                 { view: 'watchlist', label: 'Watchlist', count: watchlist.length || undefined },
               ]}
             />
@@ -258,6 +259,8 @@ const AppContent: React.FC = () => {
               <ValuesScreen />
             ) : activeView === 'market' ? (
               <MarketScreen superflex={!!evaluation?.settings?.superflex} />
+            ) : activeView === 'rookies' ? (
+              <RookiesScreen />
             ) : activeView === 'watchlist' ? (
               <WatchlistScreen />
             ) : (

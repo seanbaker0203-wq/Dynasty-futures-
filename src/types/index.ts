@@ -343,6 +343,7 @@ export interface FlexForFirstOpportunity {
 }
 
 export type DashboardViewMode =
+  | 'rookies'
   | 'playoffs'
   | 'draft'
   | 'lineupreport'

@@ -172,6 +172,15 @@ app.get('/api/rookies/adp', (req, res) => {
   const d = rookieAdp.seasons?.[season]?.[fmt];
   res.json({ season: season ? Number(season) : null, format: fmt, drafts: d?.drafts ?? 0, built: rookieAdp.built, players: d?.players ?? [] });
 });
+let prospects: any = null;
+app.get('/api/rookies/prospects', (_req, res) => {
+  try {
+    prospects ||= JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'data', 'prospects.json'), 'utf8'));
+  } catch {
+    return res.json({ rookies: [], prospects: [], metrics: {} });
+  }
+  res.set('Cache-Control', 'public, max-age=3600').json(prospects);
+});
 app.get('/api/values/classes', (_req, res) => {
   res.json(classOutlook());
 });
