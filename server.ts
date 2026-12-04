@@ -28,6 +28,7 @@ import { buildRecordBook } from './server/model/history';
 import { usageFor } from './server/sources/usage';
 import { buildLineupReport } from './server/model/lineupReport';
 import { buildFaabGuide } from './server/model/faab';
+import { buildBlindBidGuide } from './server/model/blindBid';
 import { liveDraft } from './server/model/draft';
 import { scorerFor, cleanScoringRules } from './server/model/scoring';
 import { trackEvents, saveFeedback } from './server/telemetry';
@@ -430,6 +431,14 @@ app.post(
     const team = req.body?.franchise_id ? String(req.body.franchise_id) : null;
     const draftId = req.body?.draft_id ? String(req.body.draft_id) : undefined;
     res.json(await liveDraft(platform, leagueId, team, getSeasonContext().seasonYear, draftId, { espn_s2: req.body?.espn_s2, swid: req.body?.swid }));
+  })
+);
+app.post(
+  '/api/waivers/blind-bid',
+  rateLimit('projections', { anon: 30, user: 120 }),
+  asyncRoute(async (req, res) => {
+    const ev = await evaluationFor(req);
+    res.json(await buildBlindBidGuide(ev, String(req.body?.platform || ''), String(req.body?.league_id || '')));
   })
 );
 app.post(
