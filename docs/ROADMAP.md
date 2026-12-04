@@ -217,9 +217,8 @@ before charging.
 ### Decided / next
 - **No weekly team email in season** (managers check the app several times a week). Later: an off-season digest,
   monthly or twice a month, going weekly around the NFL draft and training camp.
-- **Rookie report** (to build before the 2027 NFL draft, late April): rookie rankings by format, landing-spot updates
-  after the draft, rookie-pick values from our own trade data (picks by round and draft year already fitted), and
-  prospect profiles. Needs a college data source (e.g. CollegeFootballData, free API key) and draft capital.
+- **Rookie report** — first version built 4 Dec 2026 (see below). Still to do before the 2027 draft (late April):
+  landing-spot updates after the draft, athleticism (combine) data, and syncing scouting notes to accounts.
 - Public value-chart and market-report pages (search traffic); draft assistant before August.
 
 ## Contention tools, targeted trades, league history — 11 to 18 Nov 2026
@@ -263,3 +262,19 @@ before charging.
   1. athleticism percentiles from combine data
   2. devy rankings (needs college data plus a recruiting-rankings source)
   3. ask the tester what felt complicated in redraft
+
+## Rookies and the prospect model — 4 Dec 2026
+- **College data:** CollegeFootballData.com (commercial use allowed; raw data stays in this private repo). Monthly
+  GitHub Action `college-data.yml` pulls 2008 onward and rebuilds `data/prospects.json` (`scripts/analysis/prospects.py`).
+- **Model:** odds a QB/RB/WR/TE becomes a fantasy starter (top-24 RB/WR, top-12 QB/TE points per game in his first
+  three seasons), trained on the 2012–2023 draft classes. Features: best and final share of team production, breakout
+  age (estimated from recruiting class), receiving yards per team pass attempt (QB: yards per attempt in starting
+  seasons), rushing share, recruiting stars, power conference, weight; plus draft slot after the draft.
+- **Tested on classes it hadn't seen:** AUC with draft slot QB .83, RB .79, WR .80, TE .86 (draft slot alone .82/.80/.83/.86);
+  college-only QB .69, RB .68, WR .67, TE .79. Honest read: after the draft, draft slot carries most of the signal;
+  college production mostly helps before the draft and with late-round sleepers.
+- **Values → Rookies:** drafted rookies (last two classes) ranked by hit odds and Futures Value together, with rookie ADP,
+  league owner, rookies who already had a starter season marked "Hit", and the three closest past college profiles;
+  next-class college prospects ranked within position ("odds if drafted"). Your own 1–5 grade and notes per player
+  (this browser for now).
+- **Gaps:** no combine/athleticism; prospects board can't know who will declare; ages are estimated.

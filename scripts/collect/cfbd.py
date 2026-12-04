@@ -43,8 +43,10 @@ def get(path, params):
 
 
 def save(name, data):
-    with gzip.open(os.path.join(OUT, f'{name}.json.gz'), 'wt') as f:
-        json.dump(data, f, separators=(',', ':'))
+    # mtime=0: unchanged data gives identical bytes, so monthly runs don't commit no-op changes
+    raw = json.dumps(data, separators=(',', ':')).encode()
+    with open(os.path.join(OUT, f'{name}.json.gz'), 'wb') as fh, gzip.GzipFile(fileobj=fh, mode='wb', mtime=0) as f:
+        f.write(raw)
 
 
 def need(name, year):
