@@ -58,6 +58,7 @@ import { RebuildScreen } from './screens/RebuildScreen';
 import { RookiesScreen } from './screens/RookiesScreen';
 import { useAccount } from './context/AccountContext';
 import { ArrowLeftRight, LineChart, Link2, Shield, Trophy } from 'lucide-react';
+import yahooLogo from './assets/yahoo-logo.svg';
 
 type Destination = 'team' | 'league' | 'values' | 'trade' | 'connect';
 
@@ -313,6 +314,14 @@ const AppContent: React.FC = () => {
           </a>
           .
         </p>
+        {leagueRequest()?.platform === 'yahoo' && (
+          <p className="text-[12px] text-muted flex items-center gap-2">
+            <a href="https://sports.yahoo.com/fantasy/" target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:text-ink">
+              <img src={yahooLogo} alt="Yahoo" className="h-4 w-auto" />
+              <span className="underline underline-offset-2">Fantasy data provided by Yahoo Fantasy</span>
+            </a>
+          </p>
+        )}
         <LegalLinks />
       </main>
 
