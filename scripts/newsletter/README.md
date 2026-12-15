@@ -53,8 +53,8 @@ It never sends email and never adds recipients.
  "hits": [{"fact": "Raheim Sanders ran 24 times for 107 yards and two touchdowns in Sunday's 27–13 win over Atlanta, with Quinshon Judkins inactive with a concussion.",
    "source_name": "Browns.com", "source_url": "https://www.clevelandbrowns.com/news/browns-27-falcons-13-final-score-stats-game-recap",
    "view": "Our view: he was already the most-claimed running back in dynasty last week. The Browns visit the Giants on Sunday."}],
- "checks": ["Tucker Kraft: confirm the diagnosis and add a source.", "Footer: add the Bexar Designs LLC mailing address."]
+ "checks": ["Tucker Kraft: confirm the diagnosis and add a source."]
 }
 ```
 
-The footer's mailing address stays blue until Sean adds it to `render()` in tuesday.py.
+The footer carries the Bexar Designs LLC mailing address (required by CAN-SPAM); it's set in `render()`.

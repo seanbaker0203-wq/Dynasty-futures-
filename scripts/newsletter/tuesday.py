@@ -392,7 +392,7 @@ def render(out, logo_src):
             f'FAAB: Week {D["completed_week"]} claims in {F["leagues"]} public dynasty leagues. Trending adds: Sleeper.'
             + (' Playoff grades: Chase Rings.' if PO else '') + '</p>'
             f'<p style="margin:0 0 8px">You\'re getting this because you signed up at chaserings.com. <a href="#" style="color:{GOLDL}">Unsubscribe</a></p>'
-            f'<p style="margin:0"><span style="background:{BLUE};color:{INK}">Bexar Designs LLC · [mailing address required by law]</span></p>')
+            f'<p style="margin:0">Bexar Designs LLC · 304 Fox Hall Lane, San Antonio, TX 78213</p>')
     page = (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chase Rings · Week {D["week"]} Tuesday</title></head>'
             f'<body style="margin:0;background:#e6efe9">{review}'
             f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#e6efe9"><tr><td align="center" style="padding:8px 8px 32px">'
