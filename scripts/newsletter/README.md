@@ -7,6 +7,7 @@ logo). Never add anyone else, and never put his address anywhere outside Gmail.
 - **Tuesday issue** (Tuesdays): waiver market, trade market, playoff schedules. Steps below.
 - **Thursday issue** (Thursdays): injuries, start/sit, trade market since Tuesday. See "Thursday issue".
 - **League email preview** (Wednesdays): Sean's own league, no AI-written text. See "League email".
+- **Breaking alerts** (hourly, 8 AM to 11 PM Central): big news for dynasty-relevant players. See "Breaking alerts".
 
 # Tuesday issue
 
@@ -86,3 +87,24 @@ can go to every opted-in user without review). For now it goes to Sean alone, fo
 3. Create the Gmail draft as in Tuesday's step 10 with subject
    `[Preview] Your league this week: <league name>, Week <week>` and `htmlBody` from `/tmp/le/email.html`.
    Don't edit the HTML: if something looks wrong, say what in the message to Sean.
+
+# Breaking alerts
+
+Each run checks Sleeper's player directory against `data/alerts/snapshot.json` and drafts a short alert for anything
+big: a team change for a top-300 player (trade, signing or release), a move to IR/PUP/suspension for a top-200
+player, or a new "Out" for a top-75 player (ranks from our Superflex trade values).
+1. `git pull`, then `python3 scripts/alerts/detect.py --out /tmp/alerts`. It updates the snapshot and writes
+   `/tmp/alerts/events.json`. If there are no events, commit and push the snapshot (message "Alerts: snapshot") and
+   finish with one line: "No new alerts."
+2. For each event, at most the first three (they're sorted by value rank): search the web for the news. Find out what
+   actually happened (a trade, a signing, a release, the injury and how long) from a named source in the last day,
+   and write it in your own words. If you can't confirm it, say only what Sleeper shows and put the rest in
+   `[[check: ...]]`. Skip an event that turns out to be a data correction rather than news (say so in your message).
+3. Write `/tmp/alerts/takes.json`: `{"<index>": {"headline", "what_happened", "source_name", "source_url", "take"}}`.
+   The take is in Sean's voice (voice guide above): what it means for his value and what to do, for contenders and
+   rebuilders, using only numbers from events.json.
+4. `python3 scripts/alerts/render.py --out /tmp/alerts --event <index>` for each, then one Gmail draft per alert as in
+   the Tuesday step 10, with subject `[Alert] <headline>` and `htmlBody` from `/tmp/alerts/email-<index>.html`.
+5. Commit and push the updated snapshot (`git pull --rebase` first; message "Alerts: snapshot"), so the same news
+   isn't drafted twice. If more than three events came in, list the others by name in your message.
+6. Finish with one line per draft: the headline and the draft's link.
