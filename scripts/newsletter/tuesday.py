@@ -233,8 +233,8 @@ def gather(out, server=None, sample=500):
 
 # ---------------------------------------------------------------- render (email-safe: tables + inline styles)
 G, GOLD, GOLDL, MUTED, LINE, INK = '#0f3d2e', '#a87a1c', '#d8ae55', '#5e6c65', '#dce3df', '#1c2622'
-COND = "'Barlow Condensed','Arial Narrow',Arial,sans-serif"
-SANS = "Barlow,Arial,Helvetica,sans-serif"
+COND = "'Barlow Condensed',Arial,sans-serif"
+SANS = "Barlow,Arial,sans-serif"
 YELLOW, BLUE = '#fff1c2', '#dbeafe'
 e = lambda s: html.escape(str(s), quote=True)
 n = lambda x: f'{x:,.0f}' if isinstance(x, (int, float)) else e(x)
@@ -272,9 +272,10 @@ def small(inner):
 
 
 def table(head, rows, right=()):
-    th = ''.join(f'<th align="{"right" if i in right else "left"}" style="font:600 13px {SANS};color:{MUTED};border-bottom:1px solid {LINE};padding:6px 6px 6px 0">{h}</th>' for i, h in enumerate(head)) if head else ''
-    tr = ''.join('<tr>' + ''.join(f'<td align="{"right" if i in right else "left"}" style="font:15px/1.4 {SANS};color:{INK};border-bottom:1px solid {LINE};padding:7px 6px 7px 0;vertical-align:top">{c}</td>' for i, c in enumerate(r)) + '</tr>' for r in rows)
-    return f'<tr><td style="padding:6px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">{"<tr>" + th + "</tr>" if th else ""}{tr}</table></td></tr>'
+    al = lambda i: ' align="right"' if i in right else ''
+    th = ''.join(f'<th{al(i) or " align=\"left\""} style="font-size:13px;color:{MUTED};border-bottom:1px solid {LINE};padding:6px 6px 6px 0">{h}</th>' for i, h in enumerate(head)) if head else ''
+    tr = ''.join('<tr>' + ''.join(f'<td{al(i)} style="border-bottom:1px solid {LINE};padding:7px 6px 7px 0;vertical-align:top">{c}</td>' for i, c in enumerate(r)) + '</tr>' for r in rows)
+    return f'<tr><td style="padding:6px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font:15px/1.4 {SANS};color:{INK}">{"<tr>" + th + "</tr>" if th else ""}{tr}</table></td></tr>'
 
 
 def stats(items):
