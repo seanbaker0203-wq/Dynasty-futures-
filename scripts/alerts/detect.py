@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Breaking alerts: find big NFL news for dynasty-relevant players since the last check.
 
-  python3 scripts/alerts/detect.py --out /tmp/alerts          # writes events.json, updates the snapshot (not committed)
+  python3 scripts/alerts/detect.py --out /tmp/alerts --snapshot /tmp/alerts-state/snapshot.json
   python3 scripts/alerts/render.py --out /tmp/alerts --event 0   # after the agent writes takes.json
 
-Compares Sleeper's player directory with data/alerts/snapshot.json (team and injury status of the ~400 most valuable
+Compares Sleeper's player directory with snapshot.json, kept on the alerts-state branch (not main, so hourly
+updates don't redeploy the app), (team and injury status of the ~400 most valuable
 players in our Superflex trade values). An event is:
   - a team change for a top-300 player (trade, signing or release; the agent finds out which and sources it)
   - a move to IR / PUP / suspension for a top-200 player
@@ -16,11 +17,10 @@ import argparse, json, os, sys, time, urllib.request
 from collections import Counter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SNAP = os.path.join(ROOT, 'data/alerts/snapshot.json')
 LONG = {'IR', 'PUP', 'Suspended'}
 
 
-def main(out):
+def main(out, SNAP):
     os.makedirs(out, exist_ok=True)
     P = json.load(urllib.request.urlopen('https://api.sleeper.app/v1/players/nfl', timeout=120))
     TV = json.load(open(os.path.join(ROOT, 'data/trade-values.json')))['superflex']
@@ -79,4 +79,6 @@ def main(out):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default='/tmp/alerts')
-    main(ap.parse_args().out)
+    ap.add_argument('--snapshot', required=True, help='snapshot.json in the alerts-state branch worktree')
+    a = ap.parse_args()
+    main(a.out, a.snapshot)

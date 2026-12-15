@@ -90,12 +90,15 @@ can go to every opted-in user without review). For now it goes to Sean alone, fo
 
 # Breaking alerts
 
-Each run checks Sleeper's player directory against `data/alerts/snapshot.json` and drafts a short alert for anything
+Each run checks Sleeper's player directory against `snapshot.json` on the **`alerts-state` branch** and drafts a short alert for anything
 big: a team change for a top-300 player (trade, signing or release), a move to IR/PUP/suspension for a top-200
 player, or a new "Out" for a top-75 player (ranks from our Superflex trade values).
-1. `git pull`, then `python3 scripts/alerts/detect.py --out /tmp/alerts`. It updates the snapshot and writes
-   `/tmp/alerts/events.json`. If there are no events, commit and push the snapshot (message "Alerts: snapshot") and
-   finish with one line: "No new alerts."
+1. `git pull`, then check out the state branch beside the repo:
+   `git fetch origin alerts-state && git worktree add /tmp/alerts-state origin/alerts-state -B alerts-state`.
+   Run `python3 scripts/alerts/detect.py --out /tmp/alerts --snapshot /tmp/alerts-state/snapshot.json`. It updates
+   the snapshot and writes `/tmp/alerts/events.json`. If there are no events, commit and push the snapshot in
+   /tmp/alerts-state (`git -C /tmp/alerts-state commit -am "Alerts: snapshot" && git -C /tmp/alerts-state push origin alerts-state`)
+   and finish with one line: "No new alerts." Never commit the snapshot to main: every push to main redeploys the app.
 2. For each event, at most the first three (they're sorted by value rank): search the web for the news. Find out what
    actually happened (a trade, a signing, a release, the injury and how long) from a named source in the last day,
    and write it in your own words. If you can't confirm it, say only what Sleeper shows and put the rest in
@@ -105,6 +108,5 @@ player, or a new "Out" for a top-75 player (ranks from our Superflex trade value
    rebuilders, using only numbers from events.json.
 4. `python3 scripts/alerts/render.py --out /tmp/alerts --event <index>` for each, then one Gmail draft per alert as in
    the Tuesday step 10, with subject `[Alert] <headline>` and `htmlBody` from `/tmp/alerts/email-<index>.html`.
-5. Commit and push the updated snapshot (`git pull --rebase` first; message "Alerts: snapshot"), so the same news
-   isn't drafted twice. If more than three events came in, list the others by name in your message.
+5. Commit and push the updated snapshot on the alerts-state branch, as in step 1, so the same news isn't drafted twice. If more than three events came in, list the others by name in your message.
 6. Finish with one line per draft: the headline and the draft's link.
