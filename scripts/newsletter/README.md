@@ -1,7 +1,14 @@
-# Chase Rings Tuesday newsletter: how the draft is made
+# Chase Rings newsletters: how the drafts are made
 
-A scheduled task runs this every Tuesday morning in season. It ends with a **Gmail draft for Sean to review**.
-It never sends email and never adds recipients.
+Scheduled tasks run these in season. Each ends with a **Gmail draft for Sean to review**; nothing is ever sent.
+Drafts are addressed only to Sean's own Gmail address (the Gmail connector needs a recipient to attach the inline
+logo). Never add anyone else, and never put his address anywhere outside Gmail.
+
+- **Tuesday issue** (Tuesdays): waiver market, trade market, playoff schedules. Steps below.
+- **Thursday issue** (Thursdays): injuries, start/sit, trade market since Tuesday. See "Thursday issue".
+- **League email preview** (Wednesdays): Sean's own league, no AI-written text. See "League email".
+
+# Tuesday issue
 
 ## Steps
 
@@ -27,7 +34,7 @@ It never sends email and never adds recipients.
     - `htmlBody`: the whole of `/tmp/nl/email.html`, exactly as written
     - `attachments`: one inline image, `{"content": "sha256:<hash>:<abs path>/scripts/newsletter/logo.png", "filename": "logo.png", "mimeType": "image/png", "inline": true}`
       (get the hash with `sha256sum scripts/newsletter/logo.png`); the email refers to it as `cid:att0`
-    - no `to`, `cc` or `bcc`
+    - `to`: Sean's own Gmail address only (given in the scheduled task's prompt); no `cc` or `bcc`
 11. Tell Sean in two or three lines: the draft is in Gmail (give its link), the lead story, and the blue items to check.
 
 ## Sean's voice (the yellow parts)
@@ -58,3 +65,24 @@ It never sends email and never adds recipients.
 ```
 
 The footer carries the Bexar Designs LLC mailing address (required by CAN-SPAM); it's set in `render()`.
+
+# Thursday issue
+
+Same rules and voice as Tuesday. Steps:
+1. `git pull`; check the season as in Tuesday's step 2.
+2. `python3 scripts/newsletter/thursday.py gather --out /tmp/nlt` (no server needed).
+3. Read data.json. Write takes for 2–4 of the most important `injuries` (what it means, what to do), one paragraph on
+   the `start` and `sit` lists, and the trade-market story (`market.player_id` from `lead_candidates`, or null).
+   Source any news facts as in Tuesday's step 6; injury statuses in data.json come from Sleeper and need no source.
+4. `python3 scripts/newsletter/thursday.py render --out /tmp/nlt`, check, then create the Gmail draft as in Tuesday's
+   step 10 with subject `[Review] Chase Rings · Week {week} Thursday` and `htmlBody` from `/tmp/nlt/email.html`.
+
+# League email (Sean's preview)
+
+The personalized "Your league this week" email, built only from the app's tools (no AI-written text, so in future it
+can go to every opted-in user without review). For now it goes to Sean alone, for his league:
+1. Start the app server as in Tuesday's step 3 (needed every week, not just the playoffs).
+2. `python3 scripts/newsletter/league_email.py --platform mfl --league 37804 --team 0010 --out /tmp/le`
+3. Create the Gmail draft as in Tuesday's step 10 with subject
+   `[Preview] Your league this week: <league name>, Week <week>` and `htmlBody` from `/tmp/le/email.html`.
+   Don't edit the HTML: if something looks wrong, say what in the message to Sean.

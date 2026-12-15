@@ -62,6 +62,30 @@ def git_file_at(path, days_ago):
     return json.loads(out) if out else None
 
 
+def lead_candidates(trades, val, info, ms_now, hours=60):
+    """Players traded far more than usual in the last `hours`, and what they fetched in straight 1-for-1 swaps."""
+    recent = [t for t in trades if t[0] >= ms_now - hours * 3600e3]
+    base = [t for t in trades if ms_now - 32 * 86400e3 <= t[0] < ms_now - 4 * 86400e3]
+    rc = Counter(i for t in recent for s in (t[5], t[6]) for i in s if not i.startswith('P'))
+    bc = Counter(i for t in base for s in (t[5], t[6]) for i in s if not i.startswith('P'))
+    cands = []
+    for pid, n in rc.items():
+        if n < 10:
+            continue
+        expected = bc[pid] / 28 * (hours / 24) + 0.5
+        swaps = []
+        for t in recent:
+            for mine, other in ((t[5], t[6]), (t[6], t[5])):
+                if mine == [pid] and len(other) == 1 and not other[0].startswith('P') and t[1] == 1 and val(other[0]):
+                    swaps.append({**info(other[0]), 'value': val(other[0])})
+        med = statistics.median(s['value'] for s in swaps) if len(swaps) >= 4 else None
+        cands.append({**info(pid), 'trades_60h': n, 'hours': hours, 'usual_60h': round(expected - 0.5, 1), 'lift': round(n / expected, 1),
+                      'value': val(pid), 'swaps': swaps, 'median_swap': med,
+                      'swap_vs_value': round((med / val(pid) - 1) * 100) if med and val(pid) else None})
+    cands.sort(key=lambda x: -x['lift'])
+    return cands
+
+
 def gather(out, server=None, sample=500):
     os.makedirs(out, exist_ok=True)
     P = players_db()
@@ -106,26 +130,7 @@ def gather(out, server=None, sample=500):
                   'from': old['superflex']['asof'], 'to': TV['superflex']['asof']}
     D['movers'] = movers
 
-    # Lead-story candidates: players traded far more than usual in the last 60 hours, and what they fetched.
-    recent = [t for t in trades if t[0] >= ms_now - 60 * 3600e3]
-    base = [t for t in trades if ms_now - 32 * 86400e3 <= t[0] < ms_now - 4 * 86400e3]
-    rc = Counter(i for t in recent for s in (t[5], t[6]) for i in s if not i.startswith('P'))
-    bc = Counter(i for t in base for s in (t[5], t[6]) for i in s if not i.startswith('P'))
-    cands = []
-    for pid, n in rc.items():
-        if n < 10:
-            continue
-        expected = bc[pid] / 28 * 2.5 + 0.5
-        swaps = []
-        for t in recent:
-            for mine, other in ((t[5], t[6]), (t[6], t[5])):
-                if mine == [pid] and len(other) == 1 and not other[0].startswith('P') and t[1] == 1 and val(other[0]):
-                    swaps.append({**info(other[0]), 'value': val(other[0])})
-        med = statistics.median(s['value'] for s in swaps) if len(swaps) >= 4 else None
-        cands.append({**info(pid), 'trades_60h': n, 'usual_60h': round(expected - 0.5, 1), 'lift': round(n / expected, 1),
-                      'value': val(pid), 'swaps': swaps, 'median_swap': med,
-                      'swap_vs_value': round((med / val(pid) - 1) * 100) if med and val(pid) else None})
-    cands.sort(key=lambda x: -x['lift'])
+    cands = lead_candidates(trades, val, info, ms_now)
     D['lead_candidates'] = cands[:4]
 
     # Trade of the day candidates: big 2+ for 2+ deals in the last 48 hours.
