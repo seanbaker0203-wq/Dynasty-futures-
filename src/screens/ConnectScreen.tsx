@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ChevronDown, Loader2 } from 'lucide-react';
 import { useRoster, type SavedLeague } from '../context/RosterContext';
 import type { Platform } from '../types';
+import { NewsletterSignup } from '../components/Newsletter';
 
 const PLATFORMS: { id: Platform; label: string }[] = [
   { id: 'sleeper', label: 'Sleeper' },
@@ -325,6 +326,8 @@ export const ConnectScreen: React.FC<{ onDone?: () => void }> = ({ onDone }) => 
           Look around a sample league
         </button>
       </p>
+
+      <NewsletterSignup source="home" />
     </div>
   );
 };

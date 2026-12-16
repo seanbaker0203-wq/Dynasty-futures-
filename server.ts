@@ -33,6 +33,7 @@ import { buildBlindBidGuide } from './server/model/blindBid';
 import { liveDraft, NoLiveDraft } from './server/model/draft';
 import { scorerFor, cleanScoringRules } from './server/model/scoring';
 import { trackEvents, saveFeedback } from './server/telemetry';
+import { confirmSubscribe, newsletterEnabled, startSubscribe, unsubscribe } from './server/newsletter';
 import { classOutlook } from './server/model/classStrength';
 import { buildRebuildPlan, checkRebuildOffer } from './server/model/rebuild';
 import { buildPlayoffRun } from './server/model/playoffs';
@@ -87,6 +88,7 @@ app.get('/api/config', (_req, res) => {
   res.json({
     supabase_url: supabaseUrl(),
     supabase_anon_key: process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || null,
+    newsletter: newsletterEnabled(),
   });
 });
 
@@ -443,6 +445,33 @@ app.post(
   asyncRoute(async (req, res) => {
     await saveFeedback(req.body, req.caller?.userId ?? null, req.headers['user-agent']);
     res.json({ ok: true });
+  })
+);
+/** Newsletter: double opt-in through Resend. The confirm and unsubscribe links land back on the home page with a notice. */
+app.post(
+  '/api/newsletter/subscribe',
+  rateLimit('newsletter', { anon: 5, user: 10 }),
+  asyncRoute(async (req, res) => {
+    if (req.body?.website) {
+      res.json({ ok: true }); // honeypot: bots fill every field
+      return;
+    }
+    const r = await startSubscribe(req.body?.email, String(req.body?.source || 'site'));
+    res.status(r.ok ? 200 : 400).json(r);
+  })
+);
+app.get(
+  '/api/newsletter/confirm',
+  rateLimit('newsletter-link', { anon: 30, user: 30 }),
+  asyncRoute(async (req, res) => {
+    res.redirect(303, `/?newsletter=${await confirmSubscribe(req.query)}`);
+  })
+);
+app.get(
+  '/api/newsletter/unsubscribe',
+  rateLimit('newsletter-link', { anon: 30, user: 30 }),
+  asyncRoute(async (req, res) => {
+    res.redirect(303, `/?newsletter=${await unsubscribe(req.query)}`);
   })
 );
 app.post(

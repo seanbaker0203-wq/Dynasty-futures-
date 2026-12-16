@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useRoster } from '../context/RosterContext';
+import { NewsletterSignup } from '../components/Newsletter';
 
 interface BacktestSummary {
   years: number[];
@@ -115,6 +116,8 @@ export const AboutScreen: React.FC = () => {
         </ul>
         <p className="text-[13px] text-muted">We never store league passwords, and we don't sell your data. See Privacy.</p>
       </section>
+
+      <NewsletterSignup source="how-it-works" />
 
       <div className="flex flex-wrap gap-3">
         {!evaluation && (

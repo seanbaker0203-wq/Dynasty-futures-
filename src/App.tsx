@@ -13,6 +13,7 @@ import { IdeasScreen } from './screens/IdeasScreen';
 import { GapsScreen } from './screens/GapsScreen';
 import { PrivacyScreen, TermsScreen } from './screens/LegalScreen';
 import { AboutScreen } from './screens/AboutScreen';
+import { NewsletterNotice } from './components/Newsletter';
 
 /** Small, always-available links to the legal pages. */
 const LegalLinks: React.FC = () => {
@@ -170,6 +171,7 @@ const AppContent: React.FC = () => {
       </header>
 
       <main className={`flex-1 w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 pb-28 md:pb-10 space-y-5 ${wide ? 'max-w-5xl' : 'max-w-3xl'}`}>
+        <NewsletterNotice />
         {evaluation && current !== 'connect' && <LeagueBar />}
 
         {current === 'connect' && activeView === 'ingest' && <ConnectScreen onDone={() => go('team')} />}

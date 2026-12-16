@@ -147,6 +147,10 @@ export const PrivacyScreen: React.FC = () => (
         analytics or advertising trackers. If your browser sends Do Not Track or Global Privacy Control, we don’t record usage.
       </li>
       <li>
+        <b>Newsletter:</b> your email address, only after you confirm it from the link we send. Every newsletter has a one-click
+        unsubscribe link.
+      </li>
+      <li>
         <b>Feedback:</b> what you write in “Send feedback”, the screen you were on, your browser type, and an email address only if you
         choose to give one.
       </li>
@@ -164,7 +168,7 @@ export const PrivacyScreen: React.FC = () => (
 
     <H>Who processes it</H>
     <P>
-      Our hosting provider (Render) and database and sign-in provider (Supabase) process data on our behalf. Some features retrieve data from
+      Our hosting provider (Render), database and sign-in provider (Supabase) and email provider (Resend) process data on our behalf. Some features retrieve data from
       Sleeper, MyFantasyLeague, FantasyCalc and other sources you can see in the app.
     </P>
 
