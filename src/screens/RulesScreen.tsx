@@ -12,6 +12,7 @@ const pct = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.round(Math
 /** Sign in with an emailed link, so rules follow you across devices. */
 const AccountBox: React.FC = () => {
   const { available, email, signIn, signOut, storage } = useAccount();
+  const { setActiveView } = useRoster();
   const [addr, setAddr] = useState('');
   const [sent, setSent] = useState(false);
   const [err, setErr] = useState<string | null>(null);
@@ -23,6 +24,9 @@ const AccountBox: React.FC = () => {
         <span>
           Signed in as <span className="font-semibold text-text">{email}</span>. Saved to your account, visible only to you.
         </span>
+        <button type="button" className="underline underline-offset-2" onClick={() => setActiveView('email')}>
+          Email settings
+        </button>
         <button type="button" className="underline underline-offset-2" onClick={signOut}>
           Sign out
         </button>

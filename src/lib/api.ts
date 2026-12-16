@@ -28,3 +28,16 @@ export async function apiPost<T>(url: string, body: unknown, signal?: AbortSigna
   if (!r.ok) throw new Error((data as any).error || `Request failed (${r.status}).`);
   return data as T;
 }
+
+export async function apiGet<T>(url: string, signal?: AbortSignal): Promise<T> {
+  let r: Response;
+  try {
+    r = await fetch(url, { headers: await authHeader(), signal });
+  } catch (e: any) {
+    if (e?.name === 'AbortError') throw e;
+    throw new Error("Couldn't reach the server. Check your connection and try again.");
+  }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((data as any).error || `Request failed (${r.status}).`);
+  return data as T;
+}

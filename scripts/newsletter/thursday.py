@@ -151,7 +151,7 @@ def render(out, logo_src):
               + (f'<ul style="margin:6px 0">{checks}</ul>' if checks else '') + '</div>')
     foot = (f'<p style="margin:0 0 8px"><b style="color:#f6f8f6">Always contend.</b></p>'
             f'<p style="margin:0 0 8px">Injuries, projections and season stats: Sleeper. Trade data: dynasty trades from public Sleeper leagues.</p>'
-            f'<p style="margin:0 0 8px">You\'re getting this because you signed up at chaserings.com. <a href="#" style="color:{GOLDL}">Unsubscribe</a></p>'
+            f'<p style="margin:0 0 8px">You\'re getting this because you signed up at chaserings.com. <a href="{{{{{{RESEND_UNSUBSCRIBE_URL}}}}}}" style="color:{GOLDL}">Unsubscribe</a> · <a href="https://chaserings.com/email-settings" style="color:{GOLDL}">Email settings</a></p>'
             f'<p style="margin:0">Bexar Designs LLC · 304 Fox Hall Lane, San Antonio, TX 78213</p>')
     return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Chase Rings · Week {D["week"]} Thursday</title></head>'
             f'<body style="margin:0;background:#e6efe9">{review}'

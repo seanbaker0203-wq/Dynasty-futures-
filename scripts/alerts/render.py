@@ -44,7 +44,7 @@ def render(ev, tk, logo):
             f'<tr><td style="padding:6px 28px 6px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">{"".join(rows)}</table></td></tr>'
             f'<tr><td align="center" style="background:{G};color:#cfdcd5;font:13px/1.5 {SANS};padding:16px 28px;border-radius:0 0 6px 6px">'
             f'<p style="margin:0 0 8px"><b style="color:#f6f8f6">Always contend.</b> Trade data: dynasty trades from public Sleeper leagues. Depth charts and status: Sleeper.</p>'
-            f'<p style="margin:0 0 8px">You\'re getting this because you turned on breaking alerts at chaserings.com. <a href="#" style="color:{GOLDL}">Email settings</a></p>'
+            f'<p style="margin:0 0 8px">You\'re getting this because you turned on breaking alerts at chaserings.com. <a href="https://chaserings.com/email-settings" style="color:{GOLDL}">Email settings</a></p>'
             f'<p style="margin:0">Bexar Designs LLC · 304 Fox Hall Lane, San Antonio, TX 78213</p></td></tr></table></td></tr></table></body></html>')
 
 

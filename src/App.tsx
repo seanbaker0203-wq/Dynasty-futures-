@@ -14,6 +14,7 @@ import { GapsScreen } from './screens/GapsScreen';
 import { PrivacyScreen, TermsScreen } from './screens/LegalScreen';
 import { AboutScreen } from './screens/AboutScreen';
 import { NewsletterNotice } from './components/Newsletter';
+import { AFTER_SIGNIN_KEY, EmailSettingsScreen } from './screens/EmailSettingsScreen';
 
 /** Small, always-available links to the legal pages. */
 const LegalLinks: React.FC = () => {
@@ -23,6 +24,9 @@ const LegalLinks: React.FC = () => {
       <span>© 2026 Chase Rings</span>
       <button type="button" className="underline underline-offset-2" onClick={() => setActiveView('about')}>
         How it works
+      </button>
+      <button type="button" className="underline underline-offset-2" onClick={() => setActiveView('email')}>
+        Email settings
       </button>
       <button type="button" className="underline underline-offset-2" onClick={() => setActiveView('terms')}>
         Terms
@@ -68,7 +72,7 @@ const DESTINATIONS: { id: Destination; label: string; icon: React.FC<{ className
   { id: 'league', label: 'League', icon: Trophy, views: ['league', 'compare', 'trades', 'picks', 'freeagents', 'records', 'draft'] },
   { id: 'values', label: 'Values', icon: LineChart, views: ['values', 'movers', 'market', 'rookies', 'watchlist'] },
   { id: 'trade', label: 'Trade', icon: ArrowLeftRight, views: ['trade', 'ideas', 'gaps', 'mytrades'] },
-  { id: 'connect', label: 'Connect', icon: Link2, views: ['ingest', 'terms', 'privacy', 'about'] },
+  { id: 'connect', label: 'Connect', icon: Link2, views: ['ingest', 'terms', 'privacy', 'about', 'email'] },
 ];
 
 const destinationOf = (view: DashboardViewMode): Destination =>
@@ -121,6 +125,29 @@ const AppContent: React.FC = () => {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [activeView, evaluation?.roster?.external_league_id]);
+  // chaserings.com/email-settings opens Email settings; so does coming back from a sign-in link asked for there.
+  const { email: accountEmail } = useAccount();
+  useEffect(() => {
+    try {
+      if (window.location.pathname === '/email-settings') {
+        window.history.replaceState(null, '', '/' + window.location.search);
+        setActiveView('email');
+      }
+    } catch {
+      // ignore
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!accountEmail) return;
+    try {
+      if (localStorage.getItem(AFTER_SIGNIN_KEY) === 'email') {
+        localStorage.removeItem(AFTER_SIGNIN_KEY);
+        setActiveView('email');
+      }
+    } catch {
+      // ignore
+    }
+  }, [accountEmail]); // eslint-disable-line react-hooks/exhaustive-deps
   // Which screens get used (first-party, anonymous; see src/lib/track.ts).
   useEffect(() => {
     track('view', { view: activeView });
@@ -175,6 +202,14 @@ const AppContent: React.FC = () => {
         {evaluation && current !== 'connect' && <LeagueBar />}
 
         {current === 'connect' && activeView === 'ingest' && <ConnectScreen onDone={() => go('team')} />}
+        {activeView === 'email' && (
+          <>
+            <button type="button" className="text-[14px] font-semibold text-muted underline underline-offset-2" onClick={() => go(evaluation ? 'team' : 'connect')}>
+              ← Back
+            </button>
+            <EmailSettingsScreen />
+          </>
+        )}
         {activeView === 'about' && (
           <>
             <button type="button" className="text-[14px] font-semibold text-muted underline underline-offset-2" onClick={() => go(evaluation ? 'team' : 'connect')}>

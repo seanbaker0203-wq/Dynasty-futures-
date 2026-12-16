@@ -3,12 +3,13 @@
  *
  * 1. POST /api/newsletter/subscribe sends a confirm email with a signed link (nothing is stored yet).
  * 2. GET /api/newsletter/confirm adds the address to Resend Contacts (and the newsletter segment, if set).
- * 3. GET /api/newsletter/unsubscribe marks the contact unsubscribed. Broadcasts also carry Resend's own unsubscribe link.
+ * 3. GET /api/newsletter/unsubscribe opts the contact out of the Newsletter topic. Broadcasts also carry Resend's own unsubscribe link.
  *
  * Env: RESEND_API_KEY (required), RESEND_NEWSLETTER_SEGMENT_ID (optional), NEWSLETTER_SECRET (optional; else derived
  * from the API key), PUBLIC_URL (optional, default https://chaserings.com).
  */
 import crypto from 'node:crypto';
+import { setNewsletterTopic } from './emailPrefs';
 
 const RESEND = 'https://api.resend.com';
 const FROM = 'Chase Rings <hello@chaserings.com>';
@@ -42,7 +43,7 @@ const link = (path: string, purpose: string, email: string, exp: number) =>
   `${publicUrl()}${path}?e=${encodeURIComponent(email)}&x=${exp}&t=${sign(purpose, email, exp)}`;
 export const unsubscribeLink = (email: string) => link('/api/newsletter/unsubscribe', 'unsub', email, 0);
 
-async function resend(method: string, path: string, body?: unknown) {
+export async function resendCall(method: string, path: string, body?: unknown) {
   let r: Response;
   try {
     r = await fetch(`${RESEND}${path}`, {
@@ -115,7 +116,7 @@ export async function startSubscribe(rawEmail: unknown, source: string): Promise
   if (!allowSend(email)) return { ok: true };
   const exp = Date.now() + CONFIRM_TTL_MS;
   const url = link('/api/newsletter/confirm', 'confirm', email, exp) + `&s=${encodeURIComponent(source.slice(0, 32))}`;
-  const r = await resend('POST', '/emails', {
+  const r = await resendCall('POST', '/emails', {
     from: FROM,
     to: [email],
     subject: 'Confirm your Chase Rings newsletter',
@@ -134,25 +135,30 @@ export async function confirmSubscribe(q: Record<string, unknown>): Promise<'con
   const exp = Number(q.x);
   if (!email || !verify('confirm', email, exp, String(q.t ?? ''))) return 'expired';
   const segment = (process.env.RESEND_NEWSLETTER_SEGMENT_ID || '').trim();
-  const created = await resend('POST', '/contacts', {
+  const created = await resendCall('POST', '/contacts', {
     email,
     unsubscribed: false,
     ...(segment ? { segments: [{ id: segment }] } : {}),
   });
-  if (created.ok) return 'confirmed';
+  if (created.ok) {
+    await setNewsletterTopic(email, true).catch(() => undefined);
+    return 'confirmed';
+  }
   // Already a contact (maybe unsubscribed earlier): resubscribe and make sure it's in the segment.
-  const updated = await resend('PATCH', `/contacts/${encodeURIComponent(email)}`, { unsubscribed: false });
+  const updated = await resendCall('PATCH', `/contacts/${encodeURIComponent(email)}`, { unsubscribed: false });
   if (!updated.ok) {
     console.warn('[newsletter] confirm failed', created.status, created.text.slice(0, 200), updated.status, updated.text.slice(0, 200));
     return 'error';
   }
-  if (segment) await resend('POST', `/contacts/${encodeURIComponent(email)}/segments/${segment}`).catch(() => undefined);
+  if (segment) await resendCall('POST', `/contacts/${encodeURIComponent(email)}/segments/${segment}`).catch(() => undefined);
+  await setNewsletterTopic(email, true).catch(() => undefined);
   return 'confirmed';
 }
 
 export async function unsubscribe(q: Record<string, unknown>): Promise<'unsubscribed' | 'expired' | 'error'> {
   const email = cleanEmail(q.e);
   if (!email || !verify('unsub', email, Number(q.x), String(q.t ?? ''))) return 'expired';
-  const r = await resend('PATCH', `/contacts/${encodeURIComponent(email)}`, { unsubscribed: true });
-  return r.ok || r.status === 404 ? 'unsubscribed' : 'error';
+  // Newsletter only: league email and alerts are separate choices in Email settings.
+  const r = await setNewsletterTopic(email, false).catch(() => null);
+  return r && (r.ok || r.status === 404) ? 'unsubscribed' : 'error';
 }

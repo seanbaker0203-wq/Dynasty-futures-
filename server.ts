@@ -34,6 +34,7 @@ import { liveDraft, NoLiveDraft } from './server/model/draft';
 import { scorerFor, cleanScoringRules } from './server/model/scoring';
 import { trackEvents, saveFeedback } from './server/telemetry';
 import { confirmSubscribe, newsletterEnabled, startSubscribe, unsubscribe } from './server/newsletter';
+import { cleanPrefs, getPrefs, savePrefs } from './server/emailPrefs';
 import { classOutlook } from './server/model/classStrength';
 import { buildRebuildPlan, checkRebuildOffer } from './server/model/rebuild';
 import { buildPlayoffRun } from './server/model/playoffs';
@@ -472,6 +473,51 @@ app.get(
   rateLimit('newsletter-link', { anon: 30, user: 30 }),
   asyncRoute(async (req, res) => {
     res.redirect(303, `/?newsletter=${await unsubscribe(req.query)}`);
+  })
+);
+/** Email settings for the signed-in user (stored as Resend topics and contact properties). */
+const needEmail = (req: Request, res: Response) => {
+  if (!newsletterEnabled()) {
+    res.status(503).json({ error: 'Email isn’t switched on for this server yet.' });
+    return null;
+  }
+  if (!req.caller?.userId || !req.caller.email) {
+    res.status(401).json({ error: 'Sign in to manage your email settings.' });
+    return null;
+  }
+  return req.caller.email.toLowerCase();
+};
+app.get(
+  '/api/email/prefs',
+  rateLimit('email-prefs', { anon: 10, user: 60 }),
+  asyncRoute(async (req, res) => {
+    const email = needEmail(req, res);
+    if (!email) return;
+    try {
+      res.json({ email, ...(await getPrefs(email)) });
+    } catch (e: any) {
+      console.warn('[email prefs]', e.message);
+      res.status(502).json({ error: 'Couldn’t load your email settings. Try again in a minute.' });
+    }
+  })
+);
+app.post(
+  '/api/email/prefs',
+  rateLimit('email-prefs', { anon: 10, user: 60 }),
+  asyncRoute(async (req, res) => {
+    const email = needEmail(req, res);
+    if (!email) return;
+    const prefs = cleanPrefs(req.body);
+    if (!prefs) {
+      res.status(400).json({ error: 'Those settings didn’t come through. Try again.' });
+      return;
+    }
+    try {
+      res.json({ email, ...(await savePrefs(email, prefs)) });
+    } catch (e: any) {
+      console.warn('[email prefs]', e.message);
+      res.status(502).json({ error: 'Couldn’t save your email settings. Try again in a minute.' });
+    }
   })
 );
 app.post(

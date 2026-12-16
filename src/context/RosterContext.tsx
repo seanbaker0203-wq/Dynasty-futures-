@@ -37,6 +37,7 @@ export type DashboardViewMode =
   | 'season'
   | 'waivers'
   | 'about'
+  | 'email'
   | 'terms'
   | 'privacy';
 
