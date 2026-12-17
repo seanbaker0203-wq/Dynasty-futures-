@@ -54,6 +54,20 @@ export function ownTradeValue(sleeperId: string | null | undefined, superflex: b
   return fit.values[sleeperId] ?? null;
 }
 
+/** Every player id with a fitted trade value in this format (empty until the fit rests on enough trades). */
+export function ownTradePlayers(superflex: boolean): string[] {
+  load();
+  const fit = superflex ? fits!.superflex : fits!.oneqb;
+  if (!fit || fit.trades < MIN_FIT_TRADES) return [];
+  return Object.keys(fit.values);
+}
+
+/** How many of the last 60 days' collected trades include this player. */
+export function recentTradeCount(sleeperId: string): number {
+  load();
+  return byPlayer!.get(sleeperId)?.length ?? 0;
+}
+
 export function ownTradeMeta(superflex: boolean): { asof: string; trades: number } | null {
   load();
   const fit = superflex ? fits!.superflex : fits!.oneqb;

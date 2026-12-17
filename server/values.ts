@@ -44,6 +44,7 @@ export interface IdCrosswalkRow {
   fleaflicker_id?: string | null;
   cbs_id?: string | null;
   pfr_id?: string | null;
+  ktc_id?: string | null;
   name: string;
   position: string;
   team: string | null;
@@ -146,6 +147,7 @@ export function buildSnapshot(valuesCsv: string, idsCsv: string): ValuesSnapshot
       fleaflicker_id: clean(r.fleaflicker_id),
       cbs_id: clean(r.cbs_id),
       pfr_id: clean(r.pfr_id),
+      ktc_id: clean(r.ktc_id),
       name: r.name,
       position: r.position,
       team: clean(r.team),
@@ -153,7 +155,7 @@ export function buildSnapshot(valuesCsv: string, idsCsv: string): ValuesSnapshot
     }));
 
   return {
-    source: 'DynastyProcess (github.com/dynastyprocess/data), derived from FantasyPros ECR',
+    source: 'DynastyProcess player ids (github.com/dynastyprocess/data)',
     scrape_date: scrapeDate,
     built_at: new Date().toISOString(),
     players,
@@ -193,6 +195,7 @@ export class ValueStore {
       for (const r of this.snapshot.crosswalk) if (r.mfl_id) this.crosswalkByMfl.set(r.mfl_id, r);
       this.otherIndex = null;
       this.extIndex = null;
+      this.bySleeperXw = null;
     }
     for (const pk of this.snapshot.picks) this.pickByName.set(pk.name.toLowerCase(), pk);
   }
@@ -202,15 +205,14 @@ export class ValueStore {
     if (!force && Date.now() - this.lastRefresh < REFRESH_MS) return;
     this.lastRefresh = Date.now();
     try {
-      const [valuesCsv, idsCsv] = await Promise.all([
-        fetchText(`${RAW_BASE}/values.csv`),
-        fetchText(`${RAW_BASE}/db_playerids.csv`),
-      ]);
-      const next = buildSnapshot(valuesCsv, idsCsv);
-      if (next.players.length < 200) throw new Error(`only ${next.players.length} players in feed`);
+      // Player ids only. The FantasyPros-based values file (values.csv) is no longer downloaded: it isn't
+      // licensed for commercial use, and Futures Value now rests on the market, our trades and our model.
+      const idsCsv = await fetchText(`${RAW_BASE}/db_playerids.csv`);
+      const next = buildSnapshot('', idsCsv);
+      if ((next.crosswalk?.length ?? 0) < 2000) throw new Error(`only ${next.crosswalk?.length ?? 0} rows in the id feed`);
       this.snapshot = next;
       this.index();
-      console.log(`[values] refreshed: ${next.players.length} players, scraped ${next.scrape_date}`);
+      console.log(`[values] refreshed player ids: ${next.crosswalk?.length} rows`);
     } catch (err: any) {
       console.warn(`[values] refresh failed, keeping ${this.snapshot.scrape_date} values:`, err.message);
     }
@@ -276,6 +278,17 @@ export class ValueStore {
     return this.extIndex.get(sleeperId) ?? null;
   }
   private extIndex: Map<string, PlayerExternalIds> | null = null;
+
+  /** Crosswalk row for a Sleeper id (MFL id, KTC id, ...). */
+  crosswalkForSleeper(id: string | null | undefined): IdCrosswalkRow | undefined {
+    if (!id) return undefined;
+    if (!this.bySleeperXw) {
+      this.bySleeperXw = new Map();
+      for (const r of this.snapshot.crosswalk ?? []) if (r.sleeper_id) this.bySleeperXw.set(r.sleeper_id, r);
+    }
+    return this.bySleeperXw.get(id);
+  }
+  private bySleeperXw: Map<string, IdCrosswalkRow> | null = null;
 
   /** Name/position/sleeper id for any MFL player id, valued or not (after first refresh). */
   crosswalkForMfl(id: string) {

@@ -13,11 +13,14 @@
  *            seasons with position age curves, counting only points above a replacement-level starter
  *            in this league, discounted 15% per year; then mapped to the market scale by rank.
  *
+ * Player pool: the FantasyCalc market plus players in our own trade data who are still being traded or on an NFL
+ * depth chart. No FantasyPros list is downloaded any more; DynastyProcess supplies player ids only.
+ *
  * Also produces per-season tiers (Starter / Flex / Depth / Fading), the season a player falls off,
  * and buy / sell signals from the gap between Futures Value and the market plus recent momentum.
  */
 import type { BoardPlayer, LeagueSettings, ProjectionTier, SeasonProjection, ValueSignal } from '../../src/types';
-import { ownTradeValue } from './marketTrades';
+import { ownTradePlayers, ownTradeValue, recentTradeCount } from './marketTrades';
 import { getSeasonContext } from '../../src/lib/season';
 import { getMarket, type MarketSnapshot } from '../sources/fantasycalc';
 import { getProduction, pointsFor, type SeasonLine } from '../sources/production';
@@ -32,6 +35,8 @@ import type { NflContract } from '../../src/types';
 export const WEIGHTS = { model: 0.4, market: 0.3, own: 0.3, experts: 0 };
 /** FantasyPros expert values (via DynastyProcess). Off until licensed: they feed no value, pick or trend. */
 export const USE_EXPERTS = false;
+/** Our trade value counts for a player once it rests on this many trades. */
+const MIN_OWN_TRADES = 3;
 const HORIZON = 5;
 const DISCOUNT = 0.85;
 const GAMES = 17;
@@ -124,28 +129,36 @@ async function buildBoard(settings: LeagueSettings, key: string): Promise<Board>
     market: MarketSnapshot['players'][number] | null;
   };
   const rows = new Map<string, Row>();
-  for (const v of valueStore.allPlayers) {
-    if (!POSITIONS.includes(v.position as any)) continue;
-    const m = (v.sleeper_id && market?.bySleeper.get(v.sleeper_id)) || (v.mfl_id && market?.byMfl.get(v.mfl_id)) || null;
-    const k = v.sleeper_id || m?.sleeper_id || (v.mfl_id ? `mfl:${v.mfl_id}` : v.id);
-    rows.set(k, {
-      key: k,
-      sleeper_id: v.sleeper_id || m?.sleeper_id || null,
-      mfl_id: v.mfl_id || m?.mfl_id || null,
-      name: v.name,
-      position: v.position,
-      team: v.team,
-      age: v.age,
-      expertRaw: sf ? v.value_sf : v.value_1qb,
-      expertPlayer: v,
-      market: m,
-    });
-  }
+  // Player pool = the FantasyCalc market plus every player in our own trade data (no FantasyPros list).
   for (const m of market?.players ?? []) {
     if (!POSITIONS.includes(m.position as any)) continue;
     const k = m.sleeper_id || (m.mfl_id ? `mfl:${m.mfl_id}` : `fc:${m.name}`);
-    if (rows.has(k) || (m.mfl_id && [...rows.values()].some((r) => r.mfl_id === m.mfl_id))) continue;
+    if (rows.has(k)) continue;
     rows.set(k, { key: k, sleeper_id: m.sleeper_id, mfl_id: m.mfl_id, name: m.name, position: m.position, team: null, age: null, expertRaw: null, market: m });
+  }
+  for (const sid of ownTradePlayers(sf)) {
+    if (rows.has(sid)) continue;
+    const info = playerDirectory.get(sid);
+    if (!info || !POSITIONS.includes(info.position as any)) continue;
+    // The fit also covers older trades, which name retired players. Keep a player only if dynasty managers
+    // traded him in the last 60 days (once if he's on an NFL roster, five times if he's a free agent), or he's
+    // on an NFL depth chart.
+    const recentTrades = recentTradeCount(sid);
+    const onDepthChart = !!info.team && info.depth_chart_order != null;
+    if (!onDepthChart && recentTrades < (info.team ? 1 : 5)) continue;
+    const own = ownTradeValue(sid, sf);
+    if (!own || own.trades < MIN_OWN_TRADES) continue;
+    rows.set(sid, {
+      key: sid,
+      sleeper_id: sid,
+      mfl_id: valueStore.crosswalkForSleeper(sid)?.mfl_id ?? null,
+      name: info.full_name,
+      position: info.position,
+      team: info.team ?? null,
+      age: info.age ?? null,
+      expertRaw: null,
+      market: null,
+    });
   }
   // Freshest bio data from the Sleeper directory.
   for (const r of rows.values()) {
@@ -159,7 +172,7 @@ async function buildBoard(settings: LeagueSettings, key: string): Promise<Board>
 
   // ---- 2. Shared scale = the trade market (players + picks); experts mapped onto it by rank -----
   const marketScale = market ? [...market.players, ...market.picks].map((e) => e.value).sort((a, b) => b - a) : [];
-  const expertAll = [...valueStore.allPlayers.map((v) => (sf ? v.value_sf : v.value_1qb))].sort((a, b) => b - a);
+  const expertAll: number[] = [];
   const scale = marketScale.length ? marketScale : expertAll;
   const expertOnScale = (raw: number | null) => (!USE_EXPERTS || raw == null ? null : onScale(scale, pctOf(expertAll, raw)));
   const tepAdj = (pos: string, v: number | null) => (v != null && pos === 'TE' && settings.te_premium ? Math.round(v * 1.15) : v);
@@ -274,7 +287,6 @@ async function buildBoard(settings: LeagueSettings, key: string): Promise<Board>
   const playerScale = market ? market.players.map((e) => e.value).sort((a, b) => b - a) : expertAll;
 
   // Our own trade market (real trades we collected), mapped to the shared scale by rank.
-  const MIN_OWN_TRADES = 3;
   const ownDesc = all
     .map((r) => ownTradeValue(r.sleeper_id, sf))
     .filter((o): o is { value: number; trades: number } => !!o && o.trades >= MIN_OWN_TRADES)
@@ -333,7 +345,7 @@ async function buildBoard(settings: LeagueSettings, key: string): Promise<Board>
       falloff_season: proj?.falloff ?? null,
       rank: 0,
       position_rank: 0,
-      ktc_url: ktcUrl(r.name, r.expertPlayer?.ktc_id ?? null),
+      ktc_url: ktcUrl(r.name, valueStore.crosswalkForSleeper(r.sleeper_id)?.ktc_id ?? null),
       nfl_contract: proj?.contract ?? null,
       ext_ids: valueStore.externalIds(r.sleeper_id),
       rookie: r.sleeper_id ? (playerDirectory.get(r.sleeper_id) as any)?.years_exp === 0 : false,
