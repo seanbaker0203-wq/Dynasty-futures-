@@ -345,7 +345,11 @@ const AppContent: React.FC = () => {
           <a href="https://fantasycalc.com" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
             FantasyCalc
           </a>
-          . Futures Value blends them with our own projections and real trades from public Sleeper leagues. Player matching via{' '}
+          . Futures Value blends them with our own projections and real trades from public{' '}
+          <a href="https://sleeper.com" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
+            Sleeper
+          </a>{' '}
+          leagues; player info and trending adds also from Sleeper. Player matching via{' '}
           <a href="https://github.com/dynastyprocess/data" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-ink">
             DynastyProcess
           </a>
