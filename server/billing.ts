@@ -7,15 +7,16 @@
  *                                subscriptions and write Checkout and billing-portal sessions)
  *   STRIPE_PRICE_YEARLY          price_… for $49.99 a year
  *   STRIPE_PRICE_MONTHLY         price_… for $5.99 a month
- *   STRIPE_FOUNDER_COUPON        optional coupon id: $15 off once, applied to a first yearly plan until FOUNDER_UNTIL
- *   FOUNDER_UNTIL                optional, default 2027-03-31 (last day of the founder price)
+ *   STRIPE_FOUNDER_COUPON        optional coupon id: $20 off once, applied to a first yearly plan until FOUNDER_UNTIL
+ *   FOUNDER_PRICE                optional, default 29.99 (what the page shows; must match $49.99 minus the coupon)
+ *   FOUNDER_UNTIL                optional, default 2027-05-01 (last day of the 2027 NFL Draft)
  *   PAYWALL_START                ISO date the paywall turns on (2027-03-01). Unset = everything free.
  *   PRO_EMAILS                   optional comma list of addresses that are always Pro (Sean, comped testers)
  */
 import type { NextFunction, Request, Response } from 'express';
 
 export const SAMPLE_LEAGUE_ID = '1312102028750622720';
-export const PRICES = { yearly: 49.99, monthly: 5.99, founder: 34.99 };
+export const PRICES = { yearly: 49.99, monthly: 5.99, founder: Number(process.env.FOUNDER_PRICE) || 29.99 };
 
 const key = () => (process.env.STRIPE_SECRET_KEY || '').trim();
 const priceId = (plan: 'yearly' | 'monthly') =>
@@ -33,7 +34,7 @@ export const paywallOn = () => {
   const t = paywallStart();
   return t !== null && Date.now() >= t;
 };
-const founderUntil = () => (dateEnv('FOUNDER_UNTIL', '2027-03-31') ?? 0) + 24 * 3600_000; // through the end of that day
+const founderUntil = () => (dateEnv('FOUNDER_UNTIL', '2027-05-01') ?? 0) + 24 * 3600_000; // through the end of that day
 export const founderOpen = () => !!(process.env.STRIPE_FOUNDER_COUPON || '').trim() && Date.now() < founderUntil();
 
 const comped = (email: string) =>

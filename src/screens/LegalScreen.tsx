@@ -81,7 +81,7 @@ export const TermsScreen: React.FC = () => (
       {LEGAL.product} Pro is a paid subscription, billed yearly or monthly through our payment processor, Stripe. The price, any
       introductory discount and the billing period are shown before you buy. Subscriptions renew automatically at the then-current price
       until you cancel. You can cancel at any time from Chase Rings Pro → Manage billing; you keep Pro until the end of the period you paid
-      for, and we don’t refund partial periods except where the law requires. We may change prices for future renewals with notice by email
+      for. All payments are final and non-refundable, including for unused time, except where the law requires a refund. We may change prices for future renewals with notice by email
       before the change applies. Some features stay free, and the sample league is open to everyone.
     </P>
 

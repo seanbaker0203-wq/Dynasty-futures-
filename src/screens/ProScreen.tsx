@@ -27,7 +27,7 @@ export const ProScreen: React.FC = () => {
   const { config, status, isPro, checkout, openPortal } = usePro();
   const [busy, setBusy] = useState<'yearly' | 'monthly' | 'portal' | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const p = config?.prices ?? { yearly: 49.99, monthly: 5.99, founder: 34.99 };
+  const p = config?.prices ?? { yearly: 49.99, monthly: 5.99, founder: 29.99 };
   const founder = !!config?.founder_open && !status?.has_customer;
 
   const go = async (plan: 'yearly' | 'monthly') => {
@@ -99,7 +99,7 @@ export const ProScreen: React.FC = () => {
                   <span className="display text-[34px] text-ink">{money(p.founder)}</span>
                   <span className="text-muted"> first year</span>
                   <span className="block text-[13px] text-muted">
-                    Founder price, then {money(p.yearly)} a year. Open until {longDate(config?.founder_until)}.
+                    Founder price, then {money(p.yearly)} a year. Join by the end of the NFL Draft ({longDate(config?.founder_until)}).
                   </span>
                 </p>
               ) : (
@@ -116,7 +116,7 @@ export const ProScreen: React.FC = () => {
               <p>
                 <span className="display text-[34px] text-ink">{money(p.monthly)}</span>
                 <span className="text-muted"> a month</span>
-                <span className="block text-[13px] text-muted">Cancel anytime.</span>
+                <span className="block text-[13px] text-muted">Cancel anytime; no refunds.</span>
               </p>
               <PlanButton plan="monthly" email={email} busy={busy} onClick={go} />
             </section>
@@ -154,7 +154,7 @@ export const ProScreen: React.FC = () => {
         </section>
       </div>
       <p className="text-[13px] text-muted">
-        Payments are handled by Stripe; we never see your card. The sample league shows every Pro feature for free.
+        Payments are handled by Stripe; we never see your card. Plans renew automatically; cancel anytime, and you keep Pro to the end of the period. No refunds. The sample league shows every Pro feature for free.
       </p>
     </article>
   );
