@@ -4,6 +4,7 @@ import { apiGet, apiPost } from '../lib/api';
 import { track } from '../lib/track';
 import { useAccount } from '../context/AccountContext';
 import { useRoster, type SavedLeague } from '../context/RosterContext';
+import { usePro } from '../context/ProContext';
 
 interface LeagueInfo {
   platform: string;
@@ -42,7 +43,7 @@ const Toggle: React.FC<{ id: string; checked: boolean; onChange: (v: boolean) =>
   </div>
 );
 
-const SignInForEmail: React.FC = () => {
+export const SignInForEmail: React.FC<{ returnTo?: 'email' | 'pro'; blurb?: string }> = ({ returnTo = 'email', blurb }) => {
   const { available, signIn } = useAccount();
   const [addr, setAddr] = useState('');
   const [sent, setSent] = useState(false);
@@ -56,7 +57,7 @@ const SignInForEmail: React.FC = () => {
         setErr(null);
         try {
           try {
-            localStorage.setItem(AFTER_SIGNIN_KEY, 'email');
+            localStorage.setItem(AFTER_SIGNIN_KEY, returnTo);
           } catch {
             // ignore
           }
@@ -67,7 +68,7 @@ const SignInForEmail: React.FC = () => {
         }
       }}
     >
-      <p className="text-[14px]">Sign in to choose which emails you get. We’ll email you a link; no password.</p>
+      <p className="text-[14px]">{blurb ?? 'Sign in to choose which emails you get.'} We’ll email you a link; no password.</p>
       {sent ? (
         <p className="text-[14px] font-semibold text-up" role="status">
           Check your email for the sign-in link. It brings you back here.
@@ -85,9 +86,9 @@ const SignInForEmail: React.FC = () => {
           {err}
         </p>
       )}
-      <p className="text-[12px] text-muted">
-        Just want the newsletter? Use the sign-up box on the home page; no account needed.
-      </p>
+      {returnTo === 'email' && (
+        <p className="text-[12px] text-muted">Just want the newsletter? Use the sign-up box on the home page; no account needed.</p>
+      )}
     </form>
   );
 };
@@ -97,7 +98,9 @@ const keyOf = (l: { platform: string; league_id: string }) => `${l.platform}:${l
 /** Email settings: newsletter, the weekly league email (which league and team) and breaking alerts. */
 export const EmailSettingsScreen: React.FC = () => {
   const { email } = useAccount();
-  const { syncHistory, evaluation } = useRoster();
+  const { syncHistory, evaluation, setActiveView } = useRoster();
+  const { config: billing, isPro } = usePro();
+  const leagueLocked = !!billing?.paywall_on && !isPro;
   const [prefs, setPrefs] = useState<Prefs | null>(null);
   const [saved, setSaved] = useState<Prefs | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'saving' | 'error'>('loading');
@@ -198,11 +201,19 @@ export const EmailSettingsScreen: React.FC = () => {
             id="em-league"
             title="Your league this week"
             checked={prefs.league}
-            disabled={!leagues.length}
+            disabled={!leagues.length || (leagueLocked && !prefs.league)}
             onChange={(v) => set({ league: v, league_info: v ? prefs.league_info ?? leagues[0] ?? null : prefs.league_info })}
           >
             <p>Wednesday mornings: your best lineup, close calls, waiver adds, players to drop and a trade idea for your team.</p>
-            {!leagues.length ? (
+            {leagueLocked && !prefs.league ? (
+              <p className="text-[13px]">
+                Part of{' '}
+                <button type="button" className="underline underline-offset-2 font-semibold text-ink" onClick={() => setActiveView('pro')}>
+                  Chase Rings Pro
+                </button>
+                .
+              </p>
+            ) : !leagues.length ? (
               <p className="text-[13px]">Load your league first (Connect), then come back to switch this on.</p>
             ) : (
               prefs.league && (

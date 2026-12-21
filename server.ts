@@ -35,6 +35,7 @@ import { scorerFor, cleanScoringRules } from './server/model/scoring';
 import { trackEvents, saveFeedback } from './server/telemetry';
 import { confirmSubscribe, newsletterEnabled, startSubscribe, unsubscribe } from './server/newsletter';
 import { cleanPrefs, getPrefs, savePrefs } from './server/emailPrefs';
+import { billingConfig, portalUrl, proStatus, requirePro, startCheckout } from './server/billing';
 import { classOutlook } from './server/model/classStrength';
 import { buildRebuildPlan, checkRebuildOffer } from './server/model/rebuild';
 import { buildPlayoffRun } from './server/model/playoffs';
@@ -90,6 +91,7 @@ app.get('/api/config', (_req, res) => {
     supabase_url: supabaseUrl(),
     supabase_anon_key: process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || null,
     newsletter: newsletterEnabled(),
+    billing: billingConfig(),
   });
 });
 
@@ -475,6 +477,63 @@ app.get(
     res.redirect(303, `/?newsletter=${await unsubscribe(req.query)}`);
   })
 );
+/** Chase Rings Pro: status, Stripe Checkout and the billing portal for the signed-in user. */
+const billingEmail = (req: Request, res: Response) => {
+  if (!req.caller?.userId || !req.caller.email) {
+    res.status(401).json({ error: 'Sign in first, so your subscription is tied to your account.' });
+    return null;
+  }
+  return req.caller.email.toLowerCase();
+};
+app.get(
+  '/api/billing/status',
+  rateLimit('billing', { anon: 30, user: 120 }),
+  asyncRoute(async (req, res) => {
+    const email = billingEmail(req, res);
+    if (!email) return;
+    try {
+      res.json({ email, ...(await proStatus(email, req.query.fresh === '1')), ...billingConfig() });
+    } catch (e: any) {
+      console.warn('[billing status]', e.message);
+      res.status(502).json({ error: 'Couldn’t check your subscription. Try again in a minute.' });
+    }
+  })
+);
+app.post(
+  '/api/billing/checkout',
+  rateLimit('billing-checkout', { anon: 5, user: 20 }),
+  asyncRoute(async (req, res) => {
+    const email = billingEmail(req, res);
+    if (!email) return;
+    if (!billingConfig().enabled) {
+      res.status(503).json({ error: 'Payments aren’t switched on yet.' });
+      return;
+    }
+    const plan = req.body?.plan === 'monthly' ? 'monthly' : 'yearly';
+    try {
+      res.json(await startCheckout(email, req.caller!.userId!, plan));
+    } catch (e: any) {
+      console.warn('[billing checkout]', e.message);
+      res.status(502).json({ error: 'Couldn’t open checkout. Try again in a minute.' });
+    }
+  })
+);
+app.post(
+  '/api/billing/portal',
+  rateLimit('billing-checkout', { anon: 5, user: 20 }),
+  asyncRoute(async (req, res) => {
+    const email = billingEmail(req, res);
+    if (!email) return;
+    try {
+      const url = await portalUrl(email);
+      if (!url) res.status(404).json({ error: 'No subscription found for this email.' });
+      else res.json({ url });
+    } catch (e: any) {
+      console.warn('[billing portal]', e.message);
+      res.status(502).json({ error: 'Couldn’t open billing. Try again in a minute.' });
+    }
+  })
+);
 /** Email settings for the signed-in user (stored as Resend topics and contact properties). */
 const needEmail = (req: Request, res: Response) => {
   if (!newsletterEnabled()) {
@@ -531,6 +590,7 @@ app.post(
 app.post(
   '/api/draft/live',
   rateLimit('draft', { anon: 600, user: 1500 }), // polled every few seconds during a draft
+  requirePro(),
   asyncRoute(async (req, res) => {
     const platform = String(req.body?.platform || '');
     const leagueId = String(req.body?.league_id || '').trim();
@@ -564,6 +624,7 @@ app.post(
 app.post(
   '/api/lineup/report',
   rateLimit('projections', { anon: 30, user: 120 }),
+  requirePro(),
   asyncRoute(async (req, res) => {
     const ev = await evaluationFor(req);
     res.json(await buildLineupReport(ev, String(req.body?.platform || ''), String(req.body?.league_id || '')));
@@ -572,6 +633,7 @@ app.post(
 app.post(
   '/api/league/records',
   rateLimit('projections', { anon: 30, user: 120 }),
+  requirePro(),
   asyncRoute(async (req, res) => {
     const platform = String(req.body?.platform || '');
     const leagueId = String(req.body?.league_id || '').trim();
@@ -582,6 +644,7 @@ app.post(
 app.post(
   '/api/rebuild',
   rateLimit('ideas', { anon: 40, user: 300 }),
+  requirePro(),
   asyncRoute(async (req, res) => {
     const ev = await evaluationFor(req);
     res.json(buildRebuildPlan(ev));
@@ -590,6 +653,7 @@ app.post(
 app.post(
   '/api/rebuild/check',
   rateLimit('ideas', { anon: 40, user: 300 }),
+  requirePro(),
   asyncRoute(async (req, res) => {
     const ev = await evaluationFor(req);
     const ids = (x: unknown) => (Array.isArray(x) ? x.map(String).slice(0, 6) : []);
@@ -599,6 +663,7 @@ app.post(
 app.post(
   '/api/playoffs',
   rateLimit('projections', { anon: 60, user: 240 }),
+  requirePro(),
   asyncRoute(async (req, res) => {
     const ev = await evaluationFor(req);
     res.json(await buildPlayoffRun(ev));
@@ -609,6 +674,7 @@ app.post(
 app.post(
   '/api/trades/mine',
   rateLimit('history', { anon: 10, user: 40 }),
+  requirePro(),
   asyncRoute(async (req, res) => {
     const list: any[] = Array.isArray(req.body?.leagues) ? req.body.leagues.slice(0, 12) : [];
     const results = await Promise.all(
@@ -706,6 +772,7 @@ app.post(
 app.post(
   '/api/trade/ideas',
   rateLimit('ideas', { anon: 40, user: 300 }),
+  requirePro(),
   asyncRoute(async (req, res) => {
     const ev = await evaluationFor(req);
     const me = ev.roster.franchise_id;
@@ -745,6 +812,7 @@ app.post(
 app.post(
   '/api/trade/personal-ideas',
   rateLimit('ideas', { anon: 40, user: 300 }),
+  requirePro(),
   asyncRoute(async (req, res) => {
     const ev = await evaluationFor(req);
     const adj = req.body?.adjustments as ValueAdjustments | undefined;

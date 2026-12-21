@@ -24,6 +24,9 @@ const AccountBox: React.FC = () => {
         <span>
           Signed in as <span className="font-semibold text-text">{email}</span>. Saved to your account, visible only to you.
         </span>
+        <button type="button" className="underline underline-offset-2" onClick={() => setActiveView('pro')}>
+          Chase Rings Pro
+        </button>
         <button type="button" className="underline underline-offset-2" onClick={() => setActiveView('email')}>
           Email settings
         </button>

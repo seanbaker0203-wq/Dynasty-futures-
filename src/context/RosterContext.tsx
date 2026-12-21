@@ -38,6 +38,7 @@ export type DashboardViewMode =
   | 'waivers'
   | 'about'
   | 'email'
+  | 'pro'
   | 'terms'
   | 'privacy';
 

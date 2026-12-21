@@ -14,16 +14,21 @@ import { GapsScreen } from './screens/GapsScreen';
 import { PrivacyScreen, TermsScreen } from './screens/LegalScreen';
 import { AboutScreen } from './screens/AboutScreen';
 import { NewsletterNotice } from './components/Newsletter';
+import { ProProvider, usePro } from './context/ProContext';
+import { BillingNotice, ProLock, ProScreen } from './screens/ProScreen';
 import { AFTER_SIGNIN_KEY, EmailSettingsScreen } from './screens/EmailSettingsScreen';
 
 /** Small, always-available links to the legal pages. */
 const LegalLinks: React.FC = () => {
   const { setActiveView } = useRoster();
   return (
-    <p className="pt-6 text-[12px] text-muted flex gap-3">
+    <p className="pt-6 text-[12px] text-muted flex flex-wrap gap-x-3 gap-y-1">
       <span>© 2026 Chase Rings</span>
       <button type="button" className="underline underline-offset-2" onClick={() => setActiveView('about')}>
         How it works
+      </button>
+      <button type="button" className="underline underline-offset-2" onClick={() => setActiveView('pro')}>
+        Chase Rings Pro
       </button>
       <button type="button" className="underline underline-offset-2" onClick={() => setActiveView('email')}>
         Email settings
@@ -72,7 +77,7 @@ const DESTINATIONS: { id: Destination; label: string; icon: React.FC<{ className
   { id: 'league', label: 'League', icon: Trophy, views: ['league', 'compare', 'trades', 'picks', 'freeagents', 'records', 'draft'] },
   { id: 'values', label: 'Values', icon: LineChart, views: ['values', 'movers', 'market', 'rookies', 'watchlist'] },
   { id: 'trade', label: 'Trade', icon: ArrowLeftRight, views: ['trade', 'ideas', 'gaps', 'mytrades'] },
-  { id: 'connect', label: 'Connect', icon: Link2, views: ['ingest', 'terms', 'privacy', 'about', 'email'] },
+  { id: 'connect', label: 'Connect', icon: Link2, views: ['ingest', 'terms', 'privacy', 'about', 'email', 'pro'] },
 ];
 
 const destinationOf = (view: DashboardViewMode): Destination =>
@@ -107,6 +112,7 @@ const SubTabs: React.FC<{ options: { view: DashboardViewMode; label: string; cou
 
 const AppContent: React.FC = () => {
   const { activeView, setActiveView, evaluation, format, syncHistory, leagueRequest } = useRoster();
+  const { locked: proLocked } = usePro();
   const redraft = format === 'redraft';
   const multiLeague = syncHistory.length >= 2;
   const { watchlist } = useAccount();
@@ -129,9 +135,10 @@ const AppContent: React.FC = () => {
   const { email: accountEmail } = useAccount();
   useEffect(() => {
     try {
-      if (window.location.pathname === '/email-settings') {
+      const path = window.location.pathname;
+      if (path === '/email-settings' || path === '/pro') {
         window.history.replaceState(null, '', '/' + window.location.search);
-        setActiveView('email');
+        setActiveView(path === '/pro' ? 'pro' : 'email');
       }
     } catch {
       // ignore
@@ -140,9 +147,10 @@ const AppContent: React.FC = () => {
   useEffect(() => {
     if (!accountEmail) return;
     try {
-      if (localStorage.getItem(AFTER_SIGNIN_KEY) === 'email') {
+      const back = localStorage.getItem(AFTER_SIGNIN_KEY);
+      if (back === 'email' || back === 'pro') {
         localStorage.removeItem(AFTER_SIGNIN_KEY);
-        setActiveView('email');
+        setActiveView(back);
       }
     } catch {
       // ignore
@@ -202,6 +210,15 @@ const AppContent: React.FC = () => {
         {evaluation && current !== 'connect' && <LeagueBar />}
 
         {current === 'connect' && activeView === 'ingest' && <ConnectScreen onDone={() => go('team')} />}
+        <BillingNotice />
+        {activeView === 'pro' && (
+          <>
+            <button type="button" className="text-[14px] font-semibold text-muted underline underline-offset-2" onClick={() => go(evaluation ? 'team' : 'connect')}>
+              ← Back
+            </button>
+            <ProScreen />
+          </>
+        )}
         {activeView === 'email' && (
           <>
             <button type="button" className="text-[14px] font-semibold text-muted underline underline-offset-2" onClick={() => go(evaluation ? 'team' : 'connect')}>
@@ -257,14 +274,14 @@ const AppContent: React.FC = () => {
             {activeView === 'season' && <SeasonScreen />}
             {activeView === 'waivers' && <WaiversScreen />}
             {activeView === 'rules' && <RulesScreen />}
-            {activeView === 'portfolio' && <PortfolioScreen />}
-            {activeView === 'playoffs' && <PlayoffScreen />}
-            {activeView === 'lineupreport' && <LineupReportScreen />}
-            {activeView === 'rebuild' && <RebuildScreen />}
+            {activeView === 'portfolio' && (proLocked('portfolio') ? <ProLock view="portfolio" /> : <PortfolioScreen />)}
+            {activeView === 'playoffs' && (proLocked('playoffs') ? <ProLock view="playoffs" /> : <PlayoffScreen />)}
+            {activeView === 'lineupreport' && (proLocked('lineupreport') ? <ProLock view="lineupreport" /> : <LineupReportScreen />)}
+            {activeView === 'rebuild' && (proLocked('rebuild') ? <ProLock view="rebuild" /> : <RebuildScreen />)}
             {activeView === 'week' && <WeekScreen />}
             {activeView === 'single' && <TeamScreen />}
-            {activeView === 'plan' && <PlanScreen />}
-            {activeView === 'optimization' && <MovesScreen />}
+            {activeView === 'plan' && (proLocked('plan') ? <ProLock view="plan" /> : <PlanScreen />)}
+            {activeView === 'optimization' && (proLocked('optimization') ? <ProLock view="optimization" /> : <MovesScreen />)}
           </>
         )}
 
@@ -290,8 +307,8 @@ const AppContent: React.FC = () => {
             {activeView === 'league' && <LeagueScreen />}
             {activeView === 'compare' && <CompareScreen />}
             {activeView === 'freeagents' && <FreeAgentsScreen />}
-            {activeView === 'records' && <RecordsScreen />}
-            {activeView === 'draft' && <DraftScreen />}
+            {activeView === 'records' && (proLocked('records') ? <ProLock view="records" /> : <RecordsScreen />)}
+            {activeView === 'draft' && (proLocked('draft') ? <ProLock view="draft" /> : <DraftScreen />)}
           </>
         )}
 
@@ -330,11 +347,11 @@ const AppContent: React.FC = () => {
               ]}
             />
             {activeView === 'ideas' ? (
-              <IdeasScreen />
+              proLocked('ideas') ? <ProLock view="ideas" /> : <IdeasScreen />
             ) : activeView === 'gaps' ? (
-              <GapsScreen />
+              proLocked('gaps') ? <ProLock view="gaps" /> : <GapsScreen />
             ) : activeView === 'mytrades' ? (
-              <MyTradesScreen />
+              proLocked('mytrades') ? <ProLock view="mytrades" /> : <MyTradesScreen />
             ) : (
               <TradeScreen />
             )}
@@ -381,7 +398,9 @@ export default function App() {
   return (
     <AccountProvider>
       <RosterProvider>
+        <ProProvider>
         <AppContent />
+        </ProProvider>
       </RosterProvider>
     </AccountProvider>
   );
