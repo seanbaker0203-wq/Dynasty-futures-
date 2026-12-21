@@ -6,7 +6,7 @@ export const LEGAL = {
   operator: 'Sean Baker',
   contact: 'support@chaserings.com',
   governingState: 'the State of Texas',
-  updated: 'November 30, 2026',
+  updated: 'December 20, 2026',
 };
 
 const H: React.FC<{ children: React.ReactNode }> = ({ children }) => <h2 className="display text-[22px] text-ink mt-6 mb-1">{children}</h2>;
@@ -78,8 +78,11 @@ export const TermsScreen: React.FC = () => (
 
     <H>9. Subscriptions and payments</H>
     <P>
-      If we offer paid plans, the price, billing period, renewal and cancellation terms will be shown before you buy and form part of these
-      terms.
+      {LEGAL.product} Pro is a paid subscription, billed yearly or monthly through our payment processor, Stripe. The price, any
+      introductory discount and the billing period are shown before you buy. Subscriptions renew automatically at the then-current price
+      until you cancel. You can cancel at any time from Chase Rings Pro → Manage billing; you keep Pro until the end of the period you paid
+      for, and we don’t refund partial periods except where the law requires. We may change prices for future renewals with notice by email
+      before the change applies. Some features stay free, and the sample league is open to everyone.
     </P>
 
     <H>10. Changes and availability</H>
@@ -128,6 +131,10 @@ export const PrivacyScreen: React.FC = () => (
         <b>Account:</b> your email address, if you sign in.
       </li>
       <li>
+        <b>Payments:</b> if you subscribe to Pro, Stripe collects your payment details; we never see or store your card. Stripe tells us your
+        plan, its status and renewal date.
+      </li>
+      <li>
         <b>League data:</b> the league IDs, team and usernames you enter, and the public league data we retrieve from Sleeper or
         MyFantasyLeague to analyse it. We don’t store platform passwords; an MFL API key, if you enter one, is used for that request only.
       </li>
@@ -168,7 +175,7 @@ export const PrivacyScreen: React.FC = () => (
 
     <H>Who processes it</H>
     <P>
-      Our hosting provider (Render), database and sign-in provider (Supabase) and email provider (Resend) process data on our behalf. Some features retrieve data from
+      Our hosting provider (Render), database and sign-in provider (Supabase), email provider (Resend) and payment processor (Stripe) process data on our behalf. Some features retrieve data from
       Sleeper, MyFantasyLeague, FantasyCalc and other sources you can see in the app.
     </P>
 
